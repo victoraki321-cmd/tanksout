@@ -225,7 +225,7 @@ The game is provided as is, without any warranty. As far as the law allows, its 
 
 Real vehicle, weapon and country names are used for history only. TanksOut! is not linked to or approved by any manufacturer, army or government.
 
-Made with three.js, © 2010 to 2023 three.js authors, and PeerJS, © 2015 Michelle Bu and Eric Zhang, both under the MIT licence. Fonts: Saira Stencil One and Barlow Condensed, under the SIL Open Font Licence 1.1. Those parts stay under their own licences.`;
+Made with three.js, © 2010 to 2023 three.js authors, under the MIT licence. Fonts: Saira Stencil One and Barlow Condensed, under the SIL Open Font Licence 1.1. Those parts stay under their own licences.`;
   $('lt').textContent = LICENCE; $('lic').onclick = () => { snd('ui'); show('legal'); $('lt').focus(); }; $('lx').onclick = () => show('legal', false);
   let netDone = false;
   function net() { const on = room?.connected(), n = on ? room.peers().length : 0; $('net').className = on ? 'on' : ''; $('net').lastElementChild.textContent = on ? `${n} online${room.peers().some(p => !p.sameTab && p.presence?.q) ? ', someone is searching' : ''}` : netDone ? 'Offline, bots only' : 'Connecting'; }
