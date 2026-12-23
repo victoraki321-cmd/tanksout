@@ -2,18 +2,18 @@
 // Everyone talks through small public message relays over a normal secure web connection, so home wifi, mobile data and different countries all work.
 // When two players can also reach each other directly, their match switches to that quicker path; if it drops, the relay carries on.
 {
-  const APP = 'tanksout-gr-v2', OWNER = 'e7c0d019411b2a67b5eb5b1f1318fad1b3dede727174b0ce94d0d8afd0a465d1';
-  const RELAYS = window.RELAYS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://test.mosquitto.org:8081/mqtt'], ICE = window.ICE || [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }], NODIRECT = /[?&]relay\b/.test(location.search);
+  const APP = 'tanksout-gr-v3', OWNER = 'e7c0d019411b2a67b5eb5b1f1318fad1b3dede727174b0ce94d0d8afd0a465d1';
+  const RELAYS = window.RELAYS || ['wss://broker.hivemq.com:8884/mqtt', 'wss://public:public@public.cloud.shiftr.io:443/', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'], ICE = window.ICE || [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }], NODIRECT = /[?&]relay\b/.test(location.search);
   const me = 'p' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join(''), okId = v => typeof v === 'string' && /^p[0-9a-f]{16}$/.test(v), okP = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, enc = new TextEncoder(), dec = new TextDecoder();
 
   /* a small MQTT client: connect, subscribe, publish */
   class Relay {
-    constructor(url, i) { this.url = url; this.i = i; this.on = false; this.subs = new Map(); this.n = 1; this.back = 800; this.buf = new Uint8Array(0); this.open(); }
+    constructor(url, i) { const u = new URL(url); this.auth = u.username && [u.username, u.password]; u.username = u.password = ''; this.url = u.href; this.lag = 150 + i * 5; this.sent = new Map(); this.i = i; this.on = false; this.subs = new Map(); this.n = 1; this.back = 800; this.buf = new Uint8Array(0); this.open(); }
     open() {
       let ws; try { ws = this.ws = new WebSocket(this.url, 'mqtt'); } catch { return; } ws.binaryType = 'arraybuffer'; const slow = setTimeout(() => ws.close(), 9000); this.buf = new Uint8Array(0);
-      ws.onopen = () => this.pkt(0x10, [...this.str('MQTT'), 4, 2, 0, 30, ...this.str(me + '-' + Math.random().toString(36).slice(2, 7))]);
+      ws.onopen = () => this.pkt(0x10, [...this.str('MQTT'), 4, this.auth ? 0xc2 : 2, 0, 30, ...this.str(me + '-' + Math.random().toString(36).slice(2, 7)), ...(this.auth || []).flatMap(v => this.str(v))]);
       ws.onmessage = e => { clearTimeout(slow); this.heard = Date.now(); this.read(new Uint8Array(e.data)); };
-      ws.onclose = () => { clearTimeout(slow); clearInterval(this.hb); const was = this.on; this.on = false; if (was) changed(); setTimeout(() => this.open(), this.back + Math.random() * 500); this.back = Math.min(20000, this.back * 1.8); };
+      ws.onclose = () => { clearTimeout(slow); clearInterval(this.hb); const was = this.on; this.on = false; this.sent.clear(); if (was) changed(); setTimeout(() => this.open(), this.back + Math.random() * 500); this.back = Math.min(20000, this.back * 1.8); };
     }
     str(s) { const b = enc.encode(s); return [b.length >> 8, b.length & 255, ...b]; }
     pkt(h, body) { const b = body instanceof Uint8Array ? body : Uint8Array.from(body), l = []; let n = b.length; do { let d = n % 128; n = n / 128 | 0; l.push(n ? d | 128 : d); } while (n); const o = new Uint8Array(1 + l.length + b.length); o[0] = h; o.set(l, 1); o.set(b, 1 + l.length); try { if (this.ws.readyState === 1) this.ws.send(o); } catch { } }
@@ -28,6 +28,9 @@
     ask(t) { const n = this.n = this.n % 65000 + 1; this.pkt(0x82, [n >> 8, n & 255, ...this.str(t), 0]); }
     sub(t, f) { this.subs.set(t, f); if (this.on) this.ask(t); }
     unsub(t) { this.subs.delete(t); if (this.on) { const n = this.n = this.n % 65000 + 1; this.pkt(0xa2, [n >> 8, n & 255, ...this.str(t)]); } }
+    mark(k) { this.sent.set(k, performance.now()); if (this.sent.size > 60) this.sent.delete(this.sent.keys().next().value); }
+    echo(k) { const t = this.sent.get(k); if (t === undefined) return; for (const j of this.sent.keys()) { this.sent.delete(j); if (j === k) break; } this.lag += (performance.now() - t - this.lag) * .2; }
+    get slow() { const f = this.sent.values().next().value; return Math.max(this.lag, f === undefined ? 0 : performance.now() - f); }
     pub(t, s) { if (!this.on || this.ws.bufferedAmount > 40000) return; const a = this.str(t), b = enc.encode(s), o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); this.pkt(0x30, o); }
   }
   let R = null; const rooms = new Set(), changed = () => rooms.forEach(r => r.relay()); const relays = () => R ||= RELAYS.map((u, i) => new Relay(u, i));
@@ -38,7 +41,7 @@
     const state = () => { const v = alive && L.some(r => r.on); if (v !== on) { on = v; conS.forEach(f => f({ connected: v })); } };
     const drop = id => { const q = info.get(id); q?.pc?.close(); info.delete(id); if (P.delete(id)) tell(); };
     function took(id, m, via) { // the same news can arrive by several paths; only the newest counts
-      if (!alive || !okId(id) || id === me || !m || typeof m !== 'object') return; if (m.x) { if (info.has(id)) drop(id); return; }
+      if (!alive || !okId(id) || !m || typeof m !== 'object') return; if (id === me) { if (quick && via !== 'd') L[via].echo(m.n); return; } if (m.x) { if (info.has(id)) drop(id); return; }
       if (m.to) { if (m.to === me && quick) signal(id, m); return; } if (!Number.isFinite(m.n)) return; let q = info.get(id), fresh = !q; if (fresh) { if (info.size > 80) return; info.set(id, q = { n: -1, b: 0, dc: null, pc: null }); } q.at = Date.now(); if (Number.isInteger(m.b)) q.b = m.b; if (m.n <= q.n && q.n - m.n < 5000) return; q.n = m.n; if (m.p) P.set(id, { peer: id, sameTab: false, presence: okP(m.p) }); if (m.p || fresh) { if (!P.has(id)) P.set(id, { peer: id, sameTab: false, presence: {} }); tell(); } if (fresh) { flush(true); if (quick && !NODIRECT && me < id) setTimeout(() => call(id), 150); }
     }
     // direct path between two players in a match
@@ -48,10 +51,10 @@
     async function call(id) { const q = info.get(id), pc = alive && link(id); if (!pc) return; wire(q, id, pc.createDataChannel('g', { ordered: false, maxRetransmits: 0 })); try { await pc.setLocalDescription(await pc.createOffer()); sig(id, { d: pc.localDescription.toJSON() }); } catch { } }
     async function signal(id, m) { if (NODIRECT) return; let q = info.get(id); if (!q) { info.set(id, q = { n: -1, b: 0, at: Date.now() }); P.set(id, { peer: id, sameTab: false, presence: {} }); tell(); } const key = JSON.stringify(m.d || m.c); q.sg ||= new Set(); if (q.sg.has(key)) return; q.sg.add(key); if (q.sg.size > 200) q.sg.clear(); try { if (m.d?.type === 'offer') { const pc = link(id); if (!pc) return; pc.ondatachannel = e => wire(q, id, e.channel); await pc.setRemoteDescription(m.d); await pc.setLocalDescription(await pc.createAnswer()); sig(id, { d: pc.localDescription.toJSON() }); for (const c of q.wait) await pc.addIceCandidate(c); q.wait = null; } else if (m.d?.type === 'answer' && q.pc) { await q.pc.setRemoteDescription(m.d); for (const c of q.wait || []) await q.pc.addIceCandidate(c); q.wait = null; } else if (m.c && q.pc) { if (q.wait) q.wait.push(m.c); else await q.pc.addIceCandidate(m.c); } } catch { } }
     // send the latest state: directly where possible, through one relay both sides use otherwise
-    let relayAt = 0, full = 0; function flush(all) {
+    let relayAt = 0, full = 0, way = null; function flush(all) {
       if (!alive) return; clearTimeout(tm); tm = 0; const now = Date.now(); last = now; dirty = false; const s = JSON.stringify({ n: ++seq, b: bits(), p: P.get(me).presence }); let need = 0, far = false; for (const [, q] of info) { if (q.dc?.readyState === 'open' && now - (q.dAt || 0) < 4000) { if (q.dc.bufferedAmount < 20000) try { q.dc.send(s); } catch { } } else { far = true; if (q.dc?.readyState === 'open') try { q.dc.send(s); } catch { } need |= q.b; } }
-      if (all || now - full > (quick ? 3000 : 5000)) { full = now; relayAt = now; L.forEach(r => r.pub(`${base}/${me}`, s)); return; }
-      if (!quick) { L.forEach(r => r.pub(`${base}/${me}`, s)); return; } if (!far) return; if (now - relayAt < 62) { dirty = true; later(62 - (now - relayAt)); return; } relayAt = now; let c = bits(); for (const [, q] of info) if (q.b & c) c &= q.b; const i = c ? 31 - Math.clz32(c & -c) : -1; (i < 0 ? L : [L[i]]).forEach(r => r.pub(`${base}/${me}`, s));
+      if (all || now - full > (quick ? 3000 : 5000)) { full = now; relayAt = now; L.forEach(r => { if (quick && r.on) r.mark(seq); r.pub(`${base}/${me}`, s); }); return; }
+      if (!quick) { L.forEach(r => r.pub(`${base}/${me}`, s)); return; } if (!far) return; if (now - relayAt < 62) { dirty = true; later(62 - (now - relayAt)); return; } relayAt = now; let c = bits(); for (const [, q] of info) if (q.b & c) c &= q.b; const able = L.filter(r => r.on && (!c || c >> r.i & 1)), best = able.reduce((a, r) => !a || r.slow < a.slow ? r : a, null); if (best && !(able.includes(way) && way.slow < best.slow * 1.3 + 15)) way = best; (c && way ? [way] : L).forEach(r => { if (r.on) r.mark(seq); r.pub(`${base}/${me}`, s); });
     }
     const later = ms => { if (!tm) tm = setTimeout(() => { tm = 0; if (dirty) flush(); }, ms); };
     L.forEach(r => r.sub(`${base}/+`, (id, m, i) => took(id, m, i))); const beat = setInterval(() => { const now = Date.now(); if (now - last > (quick ? 900 : 4000)) flush(); for (const [id, q] of info) if (now - q.at > (quick ? 12000 : 16000)) drop(id); }, 500);
@@ -65,5 +68,5 @@
     const K = 'tanksout-owner'; try { const m = /^#owner-([0-9a-f]{8,64})$/.exec(location.hash); if (m) { history.replaceState(null, '', location.pathname + location.search); const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(m[1]))), b => b.toString(16).padStart(2, '0')).join(''); if (h === OWNER) localStorage.setItem(K, h); } return localStorage.getItem(K) === OWNER; } catch { return false; }
   })();
   const store = { get: async () => ({ exists: false, data: () => null }), set: async () => { } }; // the game already saves in this browser
-  window.GAMEHOST = { use: async n => { if (n === 'user') return { id: async () => 'here', isOwner: () => own }; if (n === 'db') return { doc: () => store }; if (n !== 'room' || typeof WebSocket === 'undefined') return null; lobby ||= Object.assign(open('lobby', false), { join: async id => open(String(id), true) }); return lobby; }, net: () => ({ relays: (R || []).map(r => r.on), rooms: [...rooms].map(r => [r.peers().length, r.direct()]) }) };
+  window.GAMEHOST = { use: async n => { if (n === 'user') return { id: async () => 'here', isOwner: () => own }; if (n === 'db') return { doc: () => store }; if (n !== 'room' || typeof WebSocket === 'undefined') return null; lobby ||= Object.assign(open('lobby', false), { join: async id => open(String(id), true) }); return lobby; }, net: () => ({ relays: (R || []).map(r => r.on), lag: (R || []).map(r => Math.round(r.slow)), rooms: [...rooms].map(r => [r.peers().length, r.direct()]) }) };
 }
