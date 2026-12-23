@@ -266,14 +266,14 @@ const V = (() => {
   function flag(x, z) { ring(x, z, 26, .7, '#8fd070', 2.500, .9); }
 
   $('cv').addEventListener('webglcontextlost', e => { e.preventDefault(); }); $('cv').addEventListener('webglcontextrestored', () => { PP = null; if (G && !G.menu) build(); else if (G) menu(G.P[0].ti, G.P[0].u, G.P[0].sk); });
-  function size() { const w = innerWidth, h = innerHeight; R3.setPixelRatio(1); const D = devicePixelRatio || 1; dpr = MOB ? Math.min([1.750, 1.500, 1.250, .9][slow], D) : Math.min(qual === 'high' ? 2 : 1.75, D) * [1, .75, .55, .42][slow]; R3.setSize(Math.round(w * dpr), Math.round(h * dpr), false); cam.aspect = w / h; cam.clearViewOffset(); cam.updateProjectionMatrix(); const o = Math.min(MOB ? 1.500 : 2, devicePixelRatio || 1); ov.width = w * o; ov.height = h * o; }
+  function size() { const w = innerWidth, h = innerHeight; R3.setPixelRatio(1); const D = devicePixelRatio || 1; dpr = MOB ? Math.min([1.750, 1.500, 1.250, .9][slow], D) : Math.min(qual === 'high' ? 2 : 1.350, D) * [1, .8, .7, .55][slow]; R3.setSize(Math.round(w * dpr), Math.round(h * dpr), false); cam.aspect = w / h; cam.clearViewOffset(); cam.updateProjectionMatrix(); const o = Math.min(MOB ? 1.500 : 2, devicePixelRatio || 1); ov.width = w * o; ov.height = h * o; }
   addEventListener('resize', () => G && sc && size());
   const proj = (x, y, z) => { v4.set(x, y, z).project(cam); return [(v4.x + 1) / 2 * innerWidth, (1 - v4.y) / 2 * innerHeight, v4.z]; };
   function gnd(px, py) { const o = cam.position; v4.set(px / innerWidth * 2 - 1, 1 - py / innerHeight * 2, .5).unproject(cam).sub(o); const k = (16 - o.y) / Math.min(-.01, v4.y); return [o.x + v4.x * k, o.z + v4.z * k]; }
   let shN = 0, ft = 0, fn = 0, mowT = 0;
   function render(dt) {
     if (!R3 || !sc) return; U.time.value += dt; const my = me(), w = innerWidth, h = innerHeight, asp = w / h;
-    ft += dt; if (++fn >= 90 || ft > 2.500 && fn > 5) { if (qual === 'auto' && ft / fn > .034 && slow < (MOB ? 3 : 2) && document.hasFocus()) { slow++; if (slow === 3) sun.castShadow = false; if (slow === 2) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } size(); } ft = fn = 0; }
+    ft += dt; if (++fn >= 90 || ft > 2.500 && fn > 5) { if (qual === 'auto' && ft / fn > (MOB ? .027 : .0225) && slow < (MOB ? 3 : 2) && document.hasFocus()) { slow++; if (slow === 3) sun.castShadow = false; if (slow === 2) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } size(); } ft = fn = 0; }
     scenery(dt); if ((mowT -= dt) < 0) { mowT = .12; for (const s of G.S) for (const [x, z] of men(s)) mow(x, z, 6.500, s.h, 20); }
     // tanks
     let foc = 0; G.P.forEach((p, i) => {
