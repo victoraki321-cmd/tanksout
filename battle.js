@@ -504,7 +504,7 @@ function frame(now) {
   if (G.over >= 0) { G.ended += dt; if (G.ended > 1.8 && !G.told) { G.told = true; G.done(G); } }
 }
 let hudK = '';
-function crop(c, i) { const a = cardArt(i); if (a) c.getContext('2d').drawImage(a, !TANKS[i].inf ? 60 : 110, !TANKS[i].inf ? 110 : 90, !TANKS[i].inf ? 300 : 200, !TANKS[i].inf ? 300 : 200, 0, 0, c.width, c.height); }
+function crop(c, i) { const a = cardArt(i); if (!a) artReady(String(i), () => crop(c, i)); else c.getContext('2d').drawImage(a, !TANKS[i].inf ? 60 : 110, !TANKS[i].inf ? 110 : 90, !TANKS[i].inf ? 300 : 200, !TANKS[i].inf ? 300 : 200, 0, 0, c.width, c.height); }
 function hudInit() { hudK = ''; const my = me(); crop($('face'), my.ti); $('hpm').textContent = '/ ' + my.max; $('hpg').style.width = '100%'; my.last = my.hp; const n = Math.ceil(my.max / 250); $('hps').style.background = `repeating-linear-gradient(90deg,transparent 0 calc(${25000 / my.max}% - 2px),#0b0d08 calc(${25000 / my.max}% - 2px) ${25000 / my.max}%)`;
   for (const t of [0, 1]) { $('t' + t).replaceChildren(...G.P.filter(p => (p.team === my.team) === !t).map(p => { const c = document.createElement('canvas'); c.width = c.height = 96; c.dataset.i = p.i; crop(c, p.ti); return c; })); $('s' + t).innerHTML = '<i></i>'.repeat(GOAL[G.m.mode]); } }
 let hidK = '';
