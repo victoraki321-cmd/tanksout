@@ -1,1 +1,1 @@
-{"name": "TanksOut!", "short_name": "TanksOut!", "start_url": "./", "display": "fullscreen", "orientation": "any", "background_color": "#12150e", "theme_color": "#12150e", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"}]}
+{"name": "TanksOut!", "short_name": "TanksOut!", "start_url": "./", "display": "fullscreen", "orientation": "any", "background_color": "#12150e", "theme_color": "#12150e", "icons": []}
