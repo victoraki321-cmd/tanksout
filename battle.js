@@ -15,7 +15,7 @@ const MAPS = [
   { n: 'Jungle', k: 'jungle', m: [
     '..B..*...B..*', '.....*.#...B.', '.B..B..#..**.', '..#.......**.', '..#.**.B.....', '....**....#..', '.B.....*..#..', '....#..*....B', '....#......B.', '.B...B.**....', '..*....**.#..', '..*.#.....#..', '....#..B..*..', '.B.......B*..', '...B..#......'] },
 ];
-const FX = ['turbo', 'brace', 'rapid', 'dash', 'cloak', 'shield', 'slow', 'pierce', 'burn', 'prot', 'show', 'load', 'flame'];
+const FX = ['turbo', 'brace', 'rapid', 'dash', 'cloak', 'shield', 'slow', 'pierce', 'burn', 'prot', 'show', 'load', 'flame', 'drive'];
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const angd = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
 const num = (v, d = 0) => Number.isFinite(+v) ? +v : d;
@@ -40,10 +40,10 @@ const MUS = (() => {
   return self;
 })();
 document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend().catch(() => { }) : AC.resume().catch(() => { }); if (document.hidden) hush?.pause(); });
-const SFX = {}, SLEN = { cannon: 2.1, boom: 1.8, big: 1.5, shot: .9, thud: 1.1, lock: 1.3, crack: 1, smoke: 1, whistle: 1.1, win: .8, found: .9, up: .7, ric: .7, clang: .6, pen: .4, rifle: .4, mg: .16, snip: .2, ui: .1, reload: .25, abil: .3 }, SGAP = { mg: .1, rifle: .13, clang: .08, snip: .1 }, slast = {}; let voices = 0, baking = null;
+const SFX = {}, SLEN = { cannon: 2.1, boom: 1.8, big: 1.5, shot: .9, thud: 1.1, lock: 1.3, crack: 1, smoke: 1, whistle: 1.1, win: .8, found: .9, up: .7, ric: .7, clang: .6, pen: .4, rifle: .4, mg: .16, snip: .2, splash: .5, ui: .1, reload: .25, abil: .3 }, SGAP = { mg: .1, rifle: .13, clang: .08, snip: .1, splash: .07 }, slast = {}; let voices = 0, baking = null;
 function bake() { // all effects are drawn once, quietly in the background, when sound first starts
   if (AC && !bake.st) { bake.st = 1; for (const k of ['win', 'lose', 'found']) fetch(`music/${k}.mp3`).then(q => q.ok ? q.arrayBuffer() : Promise.reject()).then(b => new Promise((y, n) => { const q = AC.decodeAudioData(b, y, n); q?.catch?.(n); })).then(b => SFX[k] = b).catch(() => { }); }
-  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OC) return; baking ||= (async () => { for (const k of ['ui', 'mg', 'rifle', 'shot', 'cannon', 'big', 'pen', 'ric', 'clang', 'boom', 'thud', 'reload', 'abil', 'crack', 'up', 'smoke', 'whistle', 'lock', 'snip']) { if (SFX[k]) continue; try { const c = new OC(1, Math.ceil(44100 * SLEN[k]), 44100); synth(k, c, c.destination); SFX[k] = await new Promise((y, n) => { c.oncomplete = e => y(e.renderedBuffer); const q = c.startRendering(); q?.catch?.(n); }); } catch { } } })();
+  const OC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OC) return; baking ||= (async () => { for (const k of ['ui', 'mg', 'rifle', 'shot', 'cannon', 'big', 'pen', 'ric', 'clang', 'boom', 'thud', 'reload', 'abil', 'crack', 'up', 'smoke', 'whistle', 'lock', 'snip', 'splash']) { if (SFX[k]) continue; try { const c = new OC(1, Math.ceil(44100 * SLEN[k]), 44100); synth(k, c, c.destination); SFX[k] = await new Promise((y, n) => { c.oncomplete = e => y(e.renderedBuffer); const q = c.startRendering(); q?.catch?.(n); }); } catch { } } })();
 }
 function snd(kind, vol = 1) {
   if (muted || !AC || AC.state !== 'running' || vol < .03) return; const b = SFX[kind], now = AC.currentTime; if (!b) return bake(); if (voices > (MOB ? 14 : 28) || now - (slast[kind] ?? -9) < (SGAP[kind] || .03)) return; slast[kind] = now;
@@ -71,6 +71,7 @@ function synth(kind, AC, out) {
   if (kind === 'ui') tone('square', 620, 480, .035, .045);
   if (kind === 'found') { [294, 294, 440].forEach((f, i) => { tone('sawtooth', f, f, .07, .22, i * .16); tone('sine', f / 2, f / 2, .14, .3, i * .16); }); }
   if (kind === 'up') { for (const d of [0, .09, .18]) hiss(2600, 1400, .1, .05, d, 'bandpass'); tone('triangle', 520, 780, .1, .3, .22); }
+  if (kind === 'splash') { hiss(2600, 700, .5, .22, 0, 'bandpass'); hiss(900, 320, .4, .42, .03, 'bandpass'); hiss(5200, 2400, .16, .34, .05, 'highpass'); }
   if (kind === 'smoke') hiss(1800, 500, .12, .9, 0, 'bandpass');
   if (kind === 'whistle') tone('sine', 1900, 500, .07, 1);
   if (kind === 'abil') { tone('square', 300, 420, .05, .09); tone('square', 420, 560, .05, .12, .1); }
@@ -123,7 +124,7 @@ function drive(p, I, dt) {
     const slowT = 1 + .4 * clamp(1 - p.v / p.def.sp, 0, 1), want = w !== null ? clamp(angd(p.h, w) * 3.5, -1, 1) * 1.500 : wh ? I.str : go ? clamp(angd(p.h, Math.atan2(I.my, I.mx)) * 3.5, -1, 1) : 0; p.tr = (p.tr || 0) + (want - (p.tr || 0)) * Math.min(1, dt * 7); p.h += p.tr * p.def.hr * slowT * dt; p.v += (v - p.v) * Math.min(1, dt * (k < .6 ? 2.600 : 1.800));
     p.vx = Math.cos(p.h) * p.v; p.vy = Math.sin(p.h) * p.v; p.x = clamp(p.x + p.vx * dt, 6 - AX, WW + AX - 6); p.y = clamp(p.y + p.vy * dt, 6 - AY, WH + AY - 6); p.dir = 0; return;
   }
-  if (p.def.inf) { // a soldier runs any way and faces where he aims
+  if (p.def.inf && !p.def.truck) { // a soldier runs any way and faces where he aims
     let mx = I.mx, my = I.my; const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; } const sp = p.def.sp * (p.fx.turbo > 0 ? 1.7 : 1), k = Math.min(1, dt * 11); p.vx += (mx * sp - p.vx) * k; p.vy += (my * sp - p.vy) * k; p.x += p.vx * dt; p.y += p.vy * dt; p.h += angd(p.h, p.a) * Math.min(1, dt * 12); p.dir = 0;
     for (const q of G.P) if (q !== p && !q.dead && !q.def.air) { const dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy), m = 8 + (q.def.r || R); if (d < m && d > .1) { p.x += dx / d * (m - d); p.y += dy / d * (m - d); } } unstick(p); return;
   }
@@ -138,7 +139,7 @@ function drive(p, I, dt) {
   unstick(p); if (dt > .001) { const mx = (p.x - x0) / dt, my = (p.y - y0) / dt; if (mx * mx + my * my < (p.vx * p.vx + p.vy * p.vy) * .8) { p.vx = mx; p.vy = my; } }
 }
 function newRound() { // everyone back to their side with full health
-  G.rn++; G.rdT = 0; G.t = 120; G.cd = 3.4; G.B = []; G.M = []; G.T = []; G.arty = []; for (const p of G.P) { spawn(p); p.cd = Math.min(p.cd, 2); p.inp.f = false; } for (const s of G.S) placeSquad(s); for (const t of G.A) { t.hp = t.max; t.men = [100, 100]; t.tgt = 0; } for (const h of G.pick) h.up = true;
+  G.rn++; G.rdT = 0; G.t = 120; G.cd = 3.4; G.B = []; G.M = []; G.T = []; G.arty = []; for (const p of G.P) { spawn(p); p.cd = Math.min(p.cd, 2); p.inp.f = false; } for (const s of G.S) { placeSquad(s); s.in = G.P[s.o].d0 ? 1 : 0; } for (const t of G.A) { t.hp = t.max; t.men = [100, 100]; t.tgt = 0; } for (const h of G.pick) h.up = true;
 }
 function rounds(dt) { // true when the simulation should stop here
   if (G.rdT > 0) { if ((G.rdT -= dt) > 0) return false; if (Math.max(...G.sc) >= ROUNDS) { G.over = G.sc[0] > G.sc[1] ? 0 : 1; return true; } newRound(); return true; }
@@ -160,7 +161,7 @@ function flagFor(x, y, team) { let q = null, b = 1e9; for (const f of G.F) { con
 function spawn(p) {
   const same = G.P.filter(q => q.team === p.team), i = same.indexOf(p), row = [[7], [4, 10], [4, 7, 10]][same.length - 1][i];
   p.x = (p.team ? GW - 1.5 : 1.5) * T; p.y = p.sy = (row + .5) * T; if (p.def.air) p.x = p.team ? WW + HOMEX - 160 : 160 - HOMEX; p.h = p.a = p.team ? Math.PI : 0; p.vx = p.vy = 0;
-  p.hp = p.max; p.dead = false; p.fx = {}; p.fx.prot = 2; p.rl = 0; p.sh = 0; p.rv++; p.rx = p.x; p.ry = p.y;
+  p.hp = p.max; p.dead = false; p.fx = {}; p.fx.prot = 2; if (p.d0) { p.tk = null; p.fx.drive = 1e9; setMot(p); } p.rl = 0; p.sh = 0; p.rv++; p.rx = p.x; p.ry = p.y;
 }
 
 /* match set-up. m = {id, mode, map, h, s:[{p?,b?,n,t,l,g}]}; net = {room, me} or null; ctrl = seats driven here */
@@ -170,7 +171,7 @@ function startMatch(m, net, ctrl, done) {
   m.kd = m.kd === 'f' ? 'f' : 'k'; const b = buildMap(m.map, m.kd);
   G = { m, ...b, P: [], B: [], M: [], ev: [], kf: [], seen: 0, ks: 0, sc: [0, 0], F: m.kd === 'f' ? mkFlags() : null, rn: 1, rdT: 0, rw: -1, t: m.kd === 'f' ? 300 : 120, cd: 3.4, over: -1, bid: 1, n: 0, net, ctrl, done, host: true, epoch: 1, last: performance.now(), snapAt: performance.now(), got: false, arty: [], ended: 0, duo: ctrl.length > 1, seq: 0, sendAt: 0, abn: {}, tm: 0 };
   G.P = m.s.map((s, i) => { const def = withAmmo(defOf(s.t, s.u, s.e), s.a); const bk = s.b ? Math.pow(clamp((num(s.r, 20) - 1) / 19, 0, 1), .9) : 1; def.tv *= .55 + .45 * bk; return { i, bk, u: s.u, gr: okGear(typeof s.e === 'string' ? s.e : ''), sk: s.s | 0, am: s.a | 0, face: s.f || `art/a_${clamp(s.v | 0, 0, 7)}.webp`, team: s.g, name: s.n, def, lvl: s.l, mul: lvMul(s.l) * (.5 + .5 * bk), peer: s.p || null, bot: !!s.b, max: Math.round(def.hp * lvMul(s.l) * (.75 + .25 * bk)), fx: {}, cd: 2, rv: 0, k: 0, d: 0, dm: 0, roll: 0, kick: 0, abSeen: 0, inp: { mx: 0, my: 0, f: false }, ai: { t: 0, s: 1, st: 0 }, ti: s.t, ad: 300, ta: 0 }; });
-  G.P.forEach(spawn); mkSquads(); G.sel = null; G.ord = [[0, 0, 0], [0, 0, 0]]; sqHud(); mkAA();
+  G.P.forEach(motor); G.P.forEach(spawn); mkSquads(); G.sel = null; G.ord = [[0, 0, 0], [0, 0, 0]]; sqHud(); mkAA();
   if (net) { G.host = m.s[m.h].p === net.me; G.wait = true; }
   G.touch = matchMedia('(pointer:coarse)').matches; $('battle').hidden = false; V.build(); $('feed').textContent = ''; hudInit(); $('abil').hidden = false; document.body.className = 'fight';
   { const A = me().def.ab; $('abil').querySelector('span').innerHTML = abPic(me().def); $('abtip').innerHTML = `<b>${esc(A[1])}</b>${esc(A[2])}<small>Ready again after ${A[3]} s</small>`; $('abtip').className = 'on'; clearTimeout(startMatch.tp); startMatch.tp = setTimeout(() => $('abtip').className = '', 7000); } $('shi').innerHTML = firePic(me().def); keys.clear(); mouse.down = false; sticks.clear();
@@ -179,6 +180,20 @@ function startMatch(m, net, ctrl, done) {
 function stopMatch() { PING.clear(); clearTimeout(startMatch.tp); cancelAnimationFrame(raf); const g = G; if (g) V.clear(); G = null; $('battle').hidden = true; document.body.className = ''; g?.net?.room.leave?.().catch?.(() => { }); }
 const me = () => G.P[G.ctrl[0]];
 
+/* the truck: both squads ride in the back until the driver sends everybody out */
+const onTruck = p => p.fx.drive > 0 && !p.dead, inTruck = s => !!s.in && !!G.P[s.o]?.d0 && onTruck(G.P[s.o]);
+function setMot(p) { p.def = p.fx.drive > 0 ? p.dT : p.d0; }
+function motor(p) { if (p.def.inf !== 'truck') return; p.d0 = p.def; p.dT = { ...p.def, truck: 1, hl: 33, hwid: 13, r: 21, sp: 128 * p.def.kmh / 28, kmh: 72, hr: 2.1, mass: 1.6 }; p.fx.drive = 1e9; setMot(p); }
+function hopOff(p, broken) {
+  const c = Math.cos(p.h), n = Math.sin(p.h); p.fx.drive = 0; p.tk = broken ? null : { x: p.x, y: p.y, h: p.h }; setMot(p); for (const s of G.S) if (s.o === p.i && s.in) { s.in = 0; const e = s.k ? 1 : -1; [s.x, s.y] = free(p.x - c * 14 - n * e * 44, p.y - n * 14 + c * e * 44); s.h = p.h + e * 1.2; s.hold = 0; s.go = null; s.wp = null; s.hu = .4; s.sc = 0; }
+  if (!p.dead) { [p.x, p.y] = free(p.x + c * 14 - n * 27, p.y + n * 14 + c * 27); p.vx = p.vy = 0; } fxEv(broken ? 'tbreak' : 'hop', p.tk?.x ?? p.x, p.tk?.y ?? p.y);
+}
+function hopOn(p) { const t = p.tk; if (t) { p.x = t.x; p.y = t.y; p.h = t.h; } p.tk = null; p.fx.drive = 1e9; p.vx = p.vy = 0; setMot(p); unstick(p); for (const s of G.S) if (s.o === p.i && alive(s) && Math.hypot(s.x - p.x, s.y - p.y) < 260) s.in = 1; fxEv('hopon', p.x, p.y); }
+const MEDR = 125, medics = () => { const L = []; for (const s of G.S) if (rolesOf(s)[1] === 'medic' && s.hp[1] > 0 && !inTruck(s)) { const m = men(s).find(m => m[2] === 1); if (m) L.push([m[0], m[1], s.team]); } return L; };
+function heals(dt) { // every friend inside a medic's ring gets better; two rings do not add up
+  const L = medics(); if (!L.length) return; const by = (x, y, t) => L.some(m => m[2] === t && Math.hypot(m[0] - x, m[1] - y) < MEDR);
+  for (const p of G.P) if (!p.dead && !p.def.air && p.hp < p.max && by(p.x, p.y, p.team)) p.hp = Math.min(p.max, p.hp + p.max * .032 * dt); for (const s of G.S) if (alive(s) && !inTruck(s)) for (const [x, y, i] of men(s)) if (s.hp[i] < 100 && by(x, y, s.team)) s.hp[i] = Math.min(100, s.hp[i] + 9 * dt);
+}
 /* host simulation */
 function fxEv(k, x, y, x2 = 0, y2 = 0) { G.ev.push([++G.n, k, x | 0, y | 0, x2 | 0, y2 | 0]); if (G.ev.length > 9) G.ev.shift(); G.seen = G.n; playFx(k, x, y, x2, y2); }
 function hurt(p, d, by) {
@@ -187,9 +202,10 @@ function hurt(p, d, by) {
   if (p.def.air) d *= clamp(1.500 - .5 * (p.v || p.def.sp) / p.def.sp, .85, 1.300);
   if (p.fx.brace > 0) { if (p.def.ab[0] === 'fort') { const o = G.P[by]; if (o && o !== p && !o.dead && !(o.fx.brace > 0)) hurt(o, d * .25, p.i); d *= .3; } else d *= .4; }
   d = Math.min(d, p.hp); if (d <= 0) return; p.hp -= d; const o = G.P[by]; if (o && o.team !== p.team) o.dm += d;
-  showHurt(p, d);
+  showHurt(p, d); if (p.def.truck && p.hp > .5 && p.hp < p.max * .35) { hopOff(p, 1); p.cd = 25; }
   if (p.hp <= .5) {
-    p.hp = 0; p.dead = true; p.resp = G.F ? 4 : 90; p.d++; if (o && o !== p) o.k++; G.kf.push([++G.n, by, p.i]); if (G.kf.length > 3) G.kf.shift();
+    if (p.def.truck) hopOff(p, 1);
+    p.hp = 0; p.dead = true; p.fx.drive = 0; p.tk = null; p.resp = G.F ? 4 : 90; p.d++; if (o && o !== p) o.k++; G.kf.push([++G.n, by, p.i]); if (G.kf.length > 3) G.kf.shift();
     feed(by, p.i); G.ks = G.n; showDeath(p);
   }
 }
@@ -239,6 +255,7 @@ function strike(b, q, m, x, y) { // true when the shell is spent
 }
 function ability(p) {
   if (p.cd > 0 || p.dead) return; const k = p.def.ab[0]; p.cd = p.def.ab[3];
+  if (k === 'truck') { if (onTruck(p)) hopOff(p); else if (!p.tk || Math.hypot(p.tk.x - p.x, p.tk.y - p.y) < 85) hopOn(p); else { p.cd = .5; fxEv('tfar', p.tk.x, p.tk.y); } return; }
   if (k === 'fort') p.fx.brace = 4; if (k === 'load') { p.fx.load = 99; p.rl = Math.min(p.rl, .4); } if (k === 'rail') { p.fx.pierce = 9; p.rl = Math.min(p.rl, .4); } if (k === 'flame') p.fx.flame = 3; if (k === 'shield') { p.fx.shield = 7; p.sh = 2; } if (k === 'triple') { p.tri = 3; p.trt = 0; }
   if (k === 'ghost') { p.fx.cloak = 4; p.fx.show = 0; p.fx.turbo = 4; fxEv('cloak', p.x, p.y); return; }
   if (k === 'scan') { p.rl = Math.min(p.rl, .1); for (const q of G.P) if (q.team !== p.team && !q.dead) q.fx.show = 6; }
@@ -292,7 +309,7 @@ function think(p, dt) {
   if (q) {
     if (p.rl > p.def.rl * .8 || A.e === undefined) { A.e = botAim(p, d); A.ld = rnd(.3, .5 + .5 * p.bk); } const tt = d / p.def.v * A.ld; p.ad = d; const want = Math.atan2(q.y + (q.vx ? q.vy : 0) * tt - p.y, q.x + (q.vx || 0) * tt - p.x) + A.e;
     p.a += clamp(angd(p.a, want), -dt * p.def.tv, dt * p.def.tv); A.w = see && p.rl <= 0 ? (A.w || 0) + dt : 0; A.r = (A.r || 0) + dt; I.f = see && d < range + 12 && Math.abs(angd(p.a, want)) < .05 && (p.def.rl < .3 ? A.r % 2.6 < .7 + 1.9 * p.bk : A.w >= .3 + 1.1 * (1 - p.bk));
-    if (p.cd <= 0 && see && Math.random() < dt * (.12 + 60 * p.bk * p.bk)) { const k = p.def.ab[0]; if (k === 'heal' ? p.hp < p.max * .55 : k === 'flame' || k === 'quake' ? d < 150 : k === 'triple' || k === 'load' || k === 'rail' ? d < 480 && Math.abs(angd(p.a, want)) < .1 : k === 'fort' || k === 'shield' || k === 'brace' ? p.hp < p.max * .75 : k === 'cloak' || k === 'ghost' || k === 'screen' ? p.hp < p.max * .6 : k === 'dash' ? d < 230 && Math.abs(angd(p.h, Math.atan2(q.y - p.y, q.x - p.x))) < .4 : k === 'turret' ? d < 330 : k === 'grenade' ? d < 240 : k === 'ghillie' ? p.hp < p.max * .8 || d < 420 : k === 'pierce' ? !A.can || Math.random() < .01 : k === 'he' ? I.f : k === 'arty' ? Math.abs(angd(p.a, want)) < .15 : d < range) ability(p); }
+    if (p.cd <= 0 && see && Math.random() < dt * (.12 + 60 * p.bk * p.bk)) { const k = p.def.ab[0]; if (k === 'heal' ? p.hp < p.max * .55 : k === 'flame' || k === 'quake' ? d < 150 : k === 'triple' || k === 'load' || k === 'rail' ? d < 480 && Math.abs(angd(p.a, want)) < .1 : k === 'fort' || k === 'shield' || k === 'brace' ? p.hp < p.max * .75 : k === 'cloak' || k === 'ghost' || k === 'screen' ? p.hp < p.max * .6 : k === 'dash' ? d < 230 && Math.abs(angd(p.h, Math.atan2(q.y - p.y, q.x - p.x))) < .4 : k === 'turret' ? d < 330 : k === 'truck' ? onTruck(p) && (d < 330 || p.hp < p.max * .6) : k === 'grenade' ? d < 240 : k === 'ghillie' ? p.hp < p.max * .8 || d < 420 : k === 'pierce' ? !A.can || Math.random() < .01 : k === 'he' ? I.f : k === 'arty' ? Math.abs(angd(p.a, want)) < .15 : d < range) ability(p); }
   }
   if (A.t <= 0) {
     A.t = rnd(.25, .4); let gx = q ? q.x : (p.team ? 5 : GW - 5) * T, gy = q ? q.y : A.gy ||= rnd(2, 12) * T, fix = false;
@@ -310,8 +327,8 @@ function simulate(dt) {
   G.t -= dt; G.t2 = (G.t2 || 0) + dt;
   if (G.F) { if (G.t <= 0 && Math.abs(G.sc[0] - G.sc[1]) > .05) { G.over = G.sc[0] > G.sc[1] ? 0 : 1; return; } if (G.t < -45) { G.over = 2; return; } flags(dt); if (G.over >= 0) return; } else if (rounds(dt)) return;
   // running into another tank hurts both, the lighter one more
-  for (let i = 0; i < G.P.length; i++) for (let j = i + 1; j < G.P.length; j++) { const p = G.P[i], q = G.P[j]; if (p.dead || q.dead || p.team === q.team || p.def.air || q.def.air || p.def.inf && q.def.inf) continue; const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > (p.def.r || R) + (q.def.r || R) + 4) continue; const v = ((p.vx - q.vx) * dx + (p.vy - q.vy) * dy) / d; p.hitT ||= {}; if (v < 16 || (p.hitT[j] || 0) > G.t2) continue; p.hitT[j] = G.t2 + .7; const mp = p.def.mass, mq = q.def.mass, x = (p.x + q.x) / 2, y = (p.y + q.y) / 2;
-    if (p.def.inf || q.def.inf) { const s = p.def.inf ? p : q, o = p.def.inf ? q : p; hurt(s, 200, o.i); continue; } fxEv('ram', x, y); const k = v * 3.4; hurt(p, k * mq / (mp + mq) * (p.fx.brace > 0 ? .4 : 1), j); if (!q.dead) hurt(q, k * mp / (mp + mq), i); }
+  for (let i = 0; i < G.P.length; i++) for (let j = i + 1; j < G.P.length; j++) { const p = G.P[i], q = G.P[j]; if (p.dead || q.dead || p.team === q.team || p.def.air || q.def.air || p.def.inf && q.def.inf && !p.def.truck && !q.def.truck) continue; const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > (p.def.r || R) + (q.def.r || R) + 4) continue; const v = ((p.vx - q.vx) * dx + (p.vy - q.vy) * dy) / d; p.hitT ||= {}; if (v < 16 || (p.hitT[j] || 0) > G.t2) continue; p.hitT[j] = G.t2 + .7; const mp = p.def.mass, mq = q.def.mass, x = (p.x + q.x) / 2, y = (p.y + q.y) / 2;
+    if (p.def.inf && !p.def.truck || q.def.inf && !q.def.truck) { const s = p.def.inf && !p.def.truck ? p : q, o = s === p ? q : p; hurt(s, 200, o.i); continue; } fxEv('ram', x, y); const k = v * 3.4; hurt(p, k * mq / (mp + mq) * (p.fx.brace > 0 ? .4 : 1), j); if (!q.dead) hurt(q, k * mp / (mp + mq), i); }
   for (let i = 0; i < G.P.length; i++) for (let j = i + 1; j < G.P.length; j++) { const p = G.P[i], q = G.P[j]; if (!p.def.air || !q.def.air || p.dead || q.dead) continue; const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > 44) continue; const a = Math.atan2(dy, dx); p.h += clamp(angd(p.h, a + Math.PI), -1, 1) * dt * 2.500; q.h += clamp(angd(q.h, a), -1, 1) * dt * 2.500; if (p.team === q.team || d > 30 || p.fx.prot > 0 || q.fx.prot > 0) continue; p.hitT ||= {}; if ((p.hitT[j] || 0) > G.t2) continue; p.hitT[j] = G.t2 + 1.200; fxEv('crash', (p.x + q.x) / 2, (p.y + q.y) / 2); const m = p.max, n = q.max; hurt(p, 260 + n * .32, j); if (!q.dead) hurt(q, 260 + m * .32, i); }
   for (const p of G.P) {
     p.cd = Math.max(0, p.cd - dt); p.rl -= dt;
@@ -361,12 +378,13 @@ function moveBullet(b, dt, real) { // true when spent
   return end;
 }
 /* infantry: each soldier leads two squads of six. They go after the enemy by themselves and fire on the move; once sent somewhere they hold there until told otherwise */
-const OFF = [[12, -9], [12, 9], [-3, -17], [-3, 17], [-15, -8], [-15, 9]], ROLE = [['mg', 'rifle', 'rifle', 'rifle', 'mg', 'rifle'], ['rocket', 'rifle', 'rocket', 'rifle', 'snipe', 'rifle'], ['snipe', 'snipe', 'rifle', 'rifle', 'rifle', 'rifle']], REACH = [235, 225, 330], blk = (x, y) => { const t = tile(x, y); return t === '#' || t === '~'; };
+const OFF = [[12, -9], [12, 9], [-3, -17], [-3, 17], [-15, -8], [-15, 9]], ROLE = [['mg', 'rifle', 'rifle', 'rifle', 'mg', 'rifle'], ['rocket', 'rifle', 'rocket', 'rifle', 'snipe', 'rifle'], ['snipe', 'snipe', 'rifle', 'rifle', 'rifle', 'rifle']], ROLET = [['mg', 'medic', 'rifle', 'rifle', 'mg', 'rifle'], ['rocket', 'medic', 'rocket', 'rifle', 'rifle', 'rifle']], REACH = [235, 225, 330], blk = (x, y) => { const t = tile(x, y); return t === '#' || t === '~'; };
 function free(x, y) { x = clamp(x, 16, WW - 16); y = clamp(y, 16, WH - 16); if (!blk(x, y)) return [x, y]; for (let d = 32; d < 260; d += 24) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (X > 16 && Y > 16 && X < WW - 16 && Y < WH - 16 && !blk(X, Y)) return [X, Y]; } return [x, y]; }
-function men(s) { const c = Math.cos(s.h), n = Math.sin(s.h), a = []; for (let i = 0; i < 6; i++) if (s.hp[i] > 0) a.push([s.x + OFF[i][0] * c - OFF[i][1] * n, s.y + OFF[i][0] * n + OFF[i][1] * c, i]); return a; }
-const p2k = s => G.P[s.o].bk, squad = (o, k) => G.S.find(s => s.o === o && s.k === k), alive = s => s.hp.some(h => h > 0);
-function placeSquad(s) { const p = G.P[s.o], d = p.team ? -1 : 1, far = G.m.mode === 1 ? 290 : 92; [s.x, s.y] = free((p.team ? WW - 96 : 96) + d * (s.k ? 26 : 62), p.sy + (s.k ? far : -far) * .6); s.hold = 0; s.hu = rnd(.5, 1.500); s.side = s.k ? 1 : -1; s.rx = s.x; s.ry = s.y; s.h = p.team ? Math.PI : 0; s.hp = Array(6).fill(100); s.go = null; s.tgt = 0; s.resp = 20; s.rt = 0; s.wp = null; s.rf = rnd(0, .5); s.at = rnd(2, 5); s.sc = 0; s.show = 0; }
-function mkSquads() { G.S = []; G.T = []; for (const p of G.P) if (p.def.inf) for (let k = 0; k < 2; k++) { const s = { o: p.i, k, team: p.team, na: p.def.na }; placeSquad(s); G.S.push(s); } }
+const rolesOf = s => !G.menu && TANKS[G.P[s.o]?.ti]?.inf === 'truck' ? ROLET[s.k % 2] : ROLE[s.k % 3];
+function men(s) { if (inTruck(s)) return []; const c = Math.cos(s.h), n = Math.sin(s.h), a = []; for (let i = 0; i < 6; i++) if (s.hp[i] > 0) a.push([s.x + OFF[i][0] * c - OFF[i][1] * n, s.y + OFF[i][0] * n + OFF[i][1] * c, i]); return a; }
+const p2k = s => G.P[s.o].bk, squad = (o, k) => G.S.find(s => s.o === o && s.k === k), alive = s => !inTruck(s) && s.hp.some(h => h > 0);
+function placeSquad(s) { const p = G.P[s.o], d = p.team ? -1 : 1, far = G.m.mode === 1 ? 290 : 92; [s.x, s.y] = free((p.team ? WW - 96 : 96) + d * (s.k ? 26 : 62), p.sy + (s.k ? far : -far) * .6); s.hold = 0; s.hu = rnd(.5, 1.500); s.side = s.k ? 1 : -1; s.rx = s.x; s.ry = s.y; s.h = p.team ? Math.PI : 0; s.hp = Array(6).fill(100); s.go = null; s.tgt = 0; s.resp = 20; s.rt = 0; s.wp = null; s.rf = rnd(0, .5); s.at = rnd(2, 5); s.sc = 0; s.show = 0; s.in = 0; }
+function mkSquads() { G.S = []; G.T = []; for (const p of G.P) if (p.def.inf) for (let k = 0; k < 2; k++) { const s = { o: p.i, k, team: p.team, na: p.def.na }; placeSquad(s); s.in = p.d0 ? 1 : 0; G.S.push(s); } }
 function hurtMan(s, i, d) { if (s.hp[i] <= 0) return; s.hp[i] -= d * (tile(s.x, s.y) === '*' ? .6 : 1); if (s.hp[i] <= 0) { s.hp[i] = 0; V.fall(s, i); } }
 function sqHid(s, team) { return s.team !== team && !(s.show > 0) && tile(s.x, s.y) === '*' && !G.P.some(q => q.team === team && !q.dead && Math.hypot(q.x - s.x, q.y - s.y) < 150) && !G.S.some(q => q.team === team && alive(q) && Math.hypot(q.x - s.x, q.y - s.y) < 130); }
 const clearWalk = (x, y, x2, y2) => { const d = Math.hypot(x2 - x, y2 - y), n = Math.ceil(d / 14); for (let i = 1; i <= n; i++) { const a = x + (x2 - x) * i / n, b = y + (y2 - y) * i / n; if (blk(a - 9, b - 9) || blk(a + 9, b + 9) || blk(a - 9, b + 9) || blk(a + 9, b - 9)) return false; } return true; };
@@ -378,14 +396,15 @@ function order(k, x, y) { // k 0..2, or 3 for all of them
   const p = me(); if (!p.def.inf) return; const list = k > 1 ? [0, 1] : [k]; list.forEach((n, j) => { const [X, Y] = free(x, y + (list.length > 1 ? (j - .5) * 60 : 0)); G.ord[n] = [G.ord[n][0] + 1, X | 0, Y | 0]; if (G.host) { const s = squad(p.i, n); if (s && alive(s)) sendSquad(s, X, Y); } V.flag(X, Y); }); snd('abil', .6); G.sel = null; sqHud();
 }
 function simSquads(dt) {
-  for (const s of G.S) {
+  heals(dt); for (const s of G.S) {
+    if (inTruck(s)) { const p = G.P[s.o]; s.x = s.rx = p.x; s.y = s.ry = p.y; s.h = p.h; s.tgt = 0; s.hp.forEach((h, i) => { if (h > 0) s.hp[i] = Math.min(100, h + 5 * dt); }); if (!s.hp.some(h => h > 0)) { s.in = 0; s.resp = 20; } continue; }
     if (!alive(s)) { s.tgt = 0; s.resp -= dt; if (s.resp <= 0) placeSquad(s); continue; } s.show -= dt; let mv = false;
     if (!s.hold && (s.hu -= dt) <= 0) { s.hu = rnd(.7, 1.200); hunt(s); }
     if (s.go) { let [tx, ty] = s.go; if (!clearWalk(s.x, s.y, tx, ty)) { if ((s.rt -= dt) <= 0 || !s.wp) { s.rt = .6; s.wp = route(s, tx, ty); } if (s.wp) [tx, ty] = s.wp; else { s.go = null; tx = s.x; ty = s.y; } } const dx = tx - s.x, dy = ty - s.y, d = Math.hypot(dx, dy); if (d < 5) { if (s.wp && s.go && Math.hypot(s.go[0] - s.x, s.go[1] - s.y) > 6) { s.rt = 0; s.wp = null; } else s.go = null; } else { mv = true; const v = Math.min(d, (s.tgt && !s.hold ? 31 : 42) * dt); s.x += dx / d * v; s.y += dy / d * v; s.h += angd(s.h, Math.atan2(dy, dx)) * Math.min(1, dt * 5); } }
     if ((s.sc -= dt) <= 0) { s.sc = .3; s.tgt = 0; let bd = REACH[s.k], tk = REACH[s.k] + 15, t2 = 0; G.S.forEach((q, i) => { if (q.team !== s.team && alive(q)) { const d = Math.hypot(q.x - s.x, q.y - s.y); if (d < bd && !sqHid(q, s.team) && los(s.x, s.y, q.x, q.y)) { bd = d; s.tgt = 1 + i; } } }); for (const q of G.P) if (q.team !== s.team && !q.dead) { const d = Math.hypot(q.x - s.x, q.y - s.y); if (d < tk + (q.def.air ? 90 : 0) && !hidden(q, s.team) && sees(s.x, s.y, q)) { tk = d; t2 = 100 + q.i; } } if (!s.tgt && !t2) G.A.forEach((q, i) => { if (q.team !== s.team && q.hp > 0 && Math.hypot(q.x - s.x, q.y - s.y) < REACH[s.k] && los(s.x, s.y, q.x, q.y)) s.tgt = 300 + i; }); s.tk = t2; if (t2 && (!s.tgt || G.P[t2 - 100].def.air && Math.random() < .5)) s.tgt = t2; }
     if (s.tgt) { const q = aimAt(s.tgt); if (q) s.h += angd(s.h, Math.atan2(q.y - s.y, q.x - s.x)) * Math.min(1, dt * 4); }
     if ((s.rf -= dt) <= 0 && s.tgt) { s.rf = [.42, .7, 1][s.k] * (mv ? 1.250 : 1); s.show = 1.5; const n = men(s).length, hit = (mv ? .21 : .28) * (G.P[s.o].bot ? .3 + .4 * G.P[s.o].bk : 1); if (s.tgt < 100) { const q = G.S[s.tgt - 1], l = men(q); for (let i = 0; i < n && l.length; i++) if (Math.random() < hit) { const m = l[Math.random() * l.length | 0]; hurtMan(q, m[2], rnd(28, 55) * (s.k === 2 ? 1.8 : 1)); } } else if (s.tgt >= 300) hurtAA(G.A[s.tgt - 300], n * hit * 14, 1); else { const q = G.P[s.tgt - 100]; if (q) hurt(q, q.def.air ? n * hit * 2.5 : q.def.inf ? n * hit * 9 : s.k === 0 ? n * .9 : 0, s.o); } }
-    if (s.k > 0 && (s.at -= dt) <= 0 && s.tk) { const q = G.P[s.tk - 100], w = s.k === 1 ? RKT : NTK; if (q && !q.dead && s.hp.some((h, i) => h > 0 && ROLE[s.k][i] !== 'rifle')) { s.at = (s.k === 1 ? rnd(6, 8) : rnd(5, 7)) * (G.P[s.o].bot ? 2.2 - p2k(s) : 1); s.show = 2; const i = s.hp.findIndex((h, i) => h > 0 && ROLE[s.k][i] !== 'rifle'), m = men(s).find(m => m[2] === i), p = G.P[s.o], W = WP[w], tt = Math.hypot(q.x - m[0], q.y - m[1]) / W.s, a = Math.atan2(q.y + q.vy * tt - m[1], q.x + q.vx * tt - m[0]) + rnd(-.05, .05) * (mv ? 1.800 : 1), b = { id: G.bid++, x: m[0] + Math.cos(a) * 12, y: m[1] + Math.sin(a) * 12, a, w, o: p.i, l: .7 * (s.k === 1 ? 1 : .4), pen: s.k === 1 ? W.pen : 105, d: (s.k === 1 ? W.d : 85) / p.mul, rc: 0, hit: null, sq: 1, up: q.def.air || 0 }; G.B.push(b); showShot(b); } else s.at = 1; }
+    if (s.k > 0 && (s.at -= dt) <= 0 && s.tk) { const q = G.P[s.tk - 100], w = s.k === 1 ? RKT : NTK; if (q && !q.dead && s.hp.some((h, i) => h > 0 && !/rifle|medic/.test(rolesOf(s)[i]))) { s.at = (s.k === 1 ? rnd(6, 8) : rnd(5, 7)) * (G.P[s.o].bot ? 2.2 - p2k(s) : 1); s.show = 2; const i = s.hp.findIndex((h, i) => h > 0 && !/rifle|medic/.test(rolesOf(s)[i])), m = men(s).find(m => m[2] === i), p = G.P[s.o], W = WP[w], tt = Math.hypot(q.x - m[0], q.y - m[1]) / W.s, a = Math.atan2(q.y + q.vy * tt - m[1], q.x + q.vx * tt - m[0]) + rnd(-.05, .05) * (mv ? 1.800 : 1), b = { id: G.bid++, x: m[0] + Math.cos(a) * 12, y: m[1] + Math.sin(a) * 12, a, w, o: p.i, l: .7 * (s.k === 1 ? 1 : .4), pen: s.k === 1 ? W.pen : 105, d: (s.k === 1 ? W.d : 85) / p.mul, rc: 0, hit: null, sq: 1, up: q.def.air || 0 }; G.B.push(b); showShot(b); } else s.at = 1; }
     for (const q of G.P) if (q.team !== s.team && !q.dead && !q.def.air && Math.hypot(q.vx, q.vy) > 14) men(s).forEach(([x, y, i]) => { if (Math.hypot(q.x - x, q.y - y) < 19) hurtMan(s, i, 400); });
   }
 }
@@ -423,16 +442,16 @@ function simAA(dt) {
   }
 }
 function mgun(p, dt) { // the hull machine gun looks after infantry by itself
-  if (p.def.inf || p.def.air) return;
+  if (p.def.inf && !p.def.truck || p.def.air) { p.mgt = 0; return; }
   if ((p.ms = (p.ms || 0) - dt) <= 0) { p.ms = .35; p.mgt = 0; let bd = 270; G.S.forEach((q, i) => { if (q.team !== p.team && alive(q)) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd && !sqHid(q, p.team) && los(p.x, p.y, q.x, q.y)) { bd = d; p.mgt = 1 + i; } } }); for (const q of G.P) if (q.def.inf && q.team !== p.team && !q.dead) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd && !hidden(q, p.team) && los(p.x, p.y, q.x, q.y)) { bd = d; p.mgt = 100 + q.i; } } if (!p.mgt) for (const q of G.P) if (q.def.air && q.team !== p.team && !q.dead && Math.hypot(q.x - p.x, q.y - p.y) < 330) p.mgt = 100 + q.i; }
   if (p.mgt && (p.mr = (p.mr || 0) - dt) <= 0) { p.mr = .16; if (p.mgt >= 100) { const q = G.P[p.mgt - 100]; if (q.dead) p.mgt = 0; else if (Math.random() < (q.def.air ? .2 : .25) * (p.bot ? .35 + .4 * p.bk : 1)) hurt(q, q.def.air ? 8 : 13, p.i); return; } const l = men(G.S[p.mgt - 1]); if (!l.length) p.mgt = 0; else if (Math.random() < .2) hurtMan(G.S[p.mgt - 1], l[Math.random() * l.length | 0][2], rnd(30, 60)); }
 }
 let sqKey = '';
-function sqHud() { const b = $('sq'); if (!G || G.menu) return; if (!me().def.inf) { if (sqKey !== '-') { sqKey = '-'; b.replaceChildren(); } return; } const i = G.ctrl[0], held = k => { const s = squad(i, k); return G.host ? s.hold : G.ord[k][0] > 0 && G.ord[k][1] >= 0; }, key = [0, 1].map(k => squad(i, k).hp.map(h => Math.ceil(h / 20)).join('') + (G.sel === k || G.sel === 3) + held(k)).join(); if (key === sqKey) return; sqKey = key; b.innerHTML = [0, 1].map(k => { const s = squad(i, k), on = G.sel === k || G.sel === 3; return `<button data-k="${k}" class="${on ? 'on' : ''} ${alive(s) ? '' : 'out'}" aria-label="Squad ${k + 1}, ${held(k) ? 'holding' : 'attacking'}"><b>${k + 1}${ico(['mg', 'rocket'][k])}</b><span>${s.hp.map(h => `<i style="--h:${Math.ceil(h / 20) * 20}%"></i>`).join('')}</span><small>${on ? 'Click ground' : held(k) ? 'Holding' : 'Attacking'}</small></button>`; }).join(''); }
+function sqHud() { const b = $('sq'); if (!G || G.menu) return; if (!me().def.inf) { if (sqKey !== '-') { sqKey = '-'; b.replaceChildren(); } return; } const i = G.ctrl[0], held = k => { const s = squad(i, k); return G.host ? s.hold : G.ord[k][0] > 0 && G.ord[k][1] >= 0; }, key = [0, 1].map(k => squad(i, k).hp.map(h => Math.ceil(h / 20)).join('') + (G.sel === k || G.sel === 3) + held(k) + inTruck(squad(i, k))).join(); if (key === sqKey) return; sqKey = key; b.innerHTML = [0, 1].map(k => { const s = squad(i, k), on = G.sel === k || G.sel === 3; return `<button data-k="${k}" class="${on ? 'on' : ''} ${alive(s) ? '' : 'out'}" aria-label="Squad ${k + 1}, ${held(k) ? 'holding' : 'attacking'}"><b>${k + 1}${ico(['mg', 'rocket'][k])}</b><span>${s.hp.map(h => `<i style="--h:${Math.ceil(h / 20) * 20}%"></i>`).join('')}</span><small>${inTruck(s) ? 'In the truck' : on ? 'Click ground' : held(k) ? 'Holding' : 'Attacking'}</small></button>`; }).join(''); }
 
 /* network: presence only, so viewers who cannot send events can still play */
-const packP = p => [p.x | 0, p.y | 0, Math.round(p.h * 50), Math.round(p.a * 50), Math.ceil(p.hp), FX.reduce((s, k, i) => s | (p.fx[k] > 0 ? 1 << i : 0), 0), Math.round(p.cd * 10), p.dead ? Math.ceil(p.resp * 10) : -1, p.k, p.d, Math.round(p.dm), p.rv, p.def.air ? Math.round((p.heat || 0) * 50) + (p.hot ? 100 : 0) : Math.max(0, Math.round(p.rl * 20)), p.mgt || 0];
-function pack() { return { e: G.epoch, q: ++G.seq, id: G.m.id, t: +G.t.toFixed(1), c: +G.cd.toFixed(2), s: G.sc.map(v => +v.toFixed(1)), y: [G.rn, +G.rdT.toFixed(1), G.rw], w: G.F ? G.F.map(f => [f.o, Math.round(f.v * 50), f.w | 0]) : 0, o: G.over, p: G.P.map(packP), b: G.B.map(b => [b.id, b.x | 0, b.y | 0, Math.round(b.a * 50), b.w, b.o, (b.up ? 1 : 0) | (b.air ? 2 : 0) | (b.aa ? 4 : 0) | (b.ln | 0) >> 3 << 3]), m: G.M.map(m => [m.id, m.x | 0, m.y | 0, m.o]), k: G.crates.map(c => +c.up).join(''), h: G.pick.map(c => +c.up).join(''), v: G.ev, f: G.kf, n: G.n, i: G.S.map(s => [s.x | 0, s.y | 0, s.hp.map(h => h > 0 ? Math.max(1, Math.round(h / 11.2)) : 0).join(''), s.tgt, Math.round(s.h * 10)]), u: G.T.map(t => [t.o, t.x | 0, t.y | 0, Math.round(t.a * 50), Math.ceil(t.hp), t.tgt]), a: G.A.map(t => [Math.round(t.a * 50), Math.ceil(t.hp), t.men.map(h => Math.ceil(h)).join('.'), t.tgt]), z: G.P.map(p => p.peer && Number.isFinite(p.lasti) ? p.lasti : 0) }; }
+const packP = p => [p.x | 0, p.y | 0, Math.round(p.h * 50), Math.round(p.a * 50), Math.ceil(p.hp), FX.reduce((s, k, i) => s | (p.fx[k] > 0 ? 1 << i : 0), 0), Math.round(p.cd * 10), p.dead ? Math.ceil(p.resp * 10) : -1, p.k, p.d, Math.round(p.dm), p.rv, p.def.air ? Math.round((p.heat || 0) * 50) + (p.hot ? 100 : 0) : Math.max(0, Math.round(p.rl * 20)), p.mgt || 0, p.tk ? [p.tk.x | 0, p.tk.y | 0, Math.round(p.tk.h * 50)] : 0];
+function pack() { return { e: G.epoch, q: ++G.seq, id: G.m.id, t: +G.t.toFixed(1), c: +G.cd.toFixed(2), s: G.sc.map(v => +v.toFixed(1)), y: [G.rn, +G.rdT.toFixed(1), G.rw], w: G.F ? G.F.map(f => [f.o, Math.round(f.v * 50), f.w | 0]) : 0, o: G.over, p: G.P.map(packP), b: G.B.map(b => [b.id, b.x | 0, b.y | 0, Math.round(b.a * 50), b.w, b.o, (b.up ? 1 : 0) | (b.air ? 2 : 0) | (b.aa ? 4 : 0) | (b.ln | 0) >> 3 << 3]), m: G.M.map(m => [m.id, m.x | 0, m.y | 0, m.o]), k: G.crates.map(c => +c.up).join(''), h: G.pick.map(c => +c.up).join(''), v: G.ev, f: G.kf, n: G.n, i: G.S.map(s => [s.x | 0, s.y | 0, s.hp.map(h => h > 0 ? Math.max(1, Math.round(h / 11.2)) : 0).join(''), s.tgt, Math.round(s.h * 10), +!!s.in]), u: G.T.map(t => [t.o, t.x | 0, t.y | 0, Math.round(t.a * 50), Math.ceil(t.hp), t.tgt]), a: G.A.map(t => [Math.round(t.a * 50), Math.ceil(t.hp), t.men.map(h => Math.ceil(h)).join('.'), t.tgt]), z: G.P.map(p => p.peer && Number.isFinite(p.lasti) ? p.lasti : 0) }; }
 /* ping: every message is numbered and the other side sends the latest number back, so the gap is a real round trip */
 const PING = { net: 0, srv: 0, sent: new Map(), seen: new Map(), hist: new Map(),
   out(q, now) { this.sent.set(q, now); if (this.sent.size > 120) this.sent.delete(this.sent.keys().next().value); },
@@ -450,10 +469,10 @@ function apply(s) {
     const a = s.p[i]; if (!Array.isArray(a)) return; const mine = G.ctrl.includes(i), dead = num(a[7], -1) >= 0, rv = num(a[11]);
     if (!mine || rv !== p.rv) { const wx = p.def.air ? AX : 0, wy = p.def.air ? AY : 0, nx = clamp(num(a[0]), -wx, WW + wx), ny = clamp(num(a[1]), -wy, WH + wy); const pd = Math.hypot(nx - p.x, ny - p.y), pn = performance.now(); if (rv !== p.rv) { p.rx = nx; p.ry = ny; p.vx = p.vy = 0; } p.x = nx; p.y = ny; p.h = num(a[2]) / 50; if (!mine) p.a = num(a[3]) / 50; p.rv = rv; if (p.def.air && !mine) { airV(p, pd, pn - (p.apAt || 0)); p.apAt = pn; } }
     const hp = num(a[4]); if (hp < p.hp - 1 && !p.dead) showHurt(p, p.hp - hp); p.hp = hp; if (dead && !p.dead) showDeath(p); p.dead = dead; p.resp = num(a[7]) / 10;
-    const fl = num(a[5]); FX.forEach((k, j) => p.fx[k] = fl >> j & 1 ? .5 : 0); p.cd = num(a[6]) / 10; p.k = num(a[8]); p.d = num(a[9]); p.dm = num(a[10]); if (p.def.air) { p.hot = num(a[12]) >= 100 ? 1 : 0; p.heat = num(a[12]) % 100 / 50 || (p.hot ? 1 : 0); p.rl = 0; p.mgt = 0; } else { const rl = num(a[12]) / 20; if (rl > p.rl + .15) p.rlm = rl; p.rl = rl; p.mgt = num(a[13]); }
+    const fl = num(a[5]); FX.forEach((k, j) => p.fx[k] = fl >> j & 1 ? .5 : 0); if (p.d0) { if (p.fx.drive) p.fx.drive = 1e9; setMot(p); const k = a[14]; p.tk = Array.isArray(k) ? { x: clamp(num(k[0]), 0, WW), y: clamp(num(k[1]), 0, WH), h: num(k[2]) / 50 } : null; if (mine && p.wasD !== p.fx.drive > 0) { p.x = clamp(num(a[0]), 0, WW); p.y = clamp(num(a[1]), 0, WH); p.h = num(a[2]) / 50; p.vx = p.vy = 0; } p.wasD = p.fx.drive > 0; } p.cd = num(a[6]) / 10; p.k = num(a[8]); p.d = num(a[9]); p.dm = num(a[10]); if (p.def.air) { p.hot = num(a[12]) >= 100 ? 1 : 0; p.heat = num(a[12]) % 100 / 50 || (p.hot ? 1 : 0); p.rl = 0; p.mgt = 0; } else { const rl = num(a[12]) / 20; if (rl > p.rl + .15) p.rlm = rl; p.rl = rl; p.mgt = num(a[13]); }
   });
   if (Array.isArray(s.u)) { const T0 = new Map(G.T.map(t => [t.o, t])); G.T = s.u.slice(0, 6).filter(a => G.P[a?.[0]]).map(a => { const t = T0.get(a[0]) || mkTurret(a[0], num(a[1]), num(a[2])); T0.delete(a[0]); if (Math.hypot(t.x - num(a[1]), t.y - num(a[2])) > 4) { t.x = num(a[1]); t.y = num(a[2]); } t.a = num(a[3]) / 50; t.hp = num(a[4]); t.tgt = num(a[5]) | 0; if (!aimAt(t.tgt)) t.tgt = 0; return t; }); }
-  if (Array.isArray(s.i) && s.i.length === G.S.length) G.S.forEach((q, i) => { const a = s.i[i]; if (!Array.isArray(a)) return; const x = clamp(num(a[0]), 0, WW), y = clamp(num(a[1]), 0, WH), mk = String(a[2]); if (Math.hypot(x - q.x, y - q.y) > 120) { q.rx = x; q.ry = y; } q.x = x; q.y = y; q.h = num(a[4]) / 10; q.tgt = clamp(num(a[3]) | 0, 0, 310); if (!aimAt(q.tgt)) q.tgt = 0; if (q.tgt) q.show = 1; else q.show -= .05; q.hp.forEach((h, j) => { const v = num(mk[j]) * 11.2; if (h > 0 && !v) V.fall(q, j); q.hp[j] = Math.min(100, v); }); });
+  if (Array.isArray(s.i) && s.i.length === G.S.length) G.S.forEach((q, i) => { const a = s.i[i]; if (!Array.isArray(a)) return; const x = clamp(num(a[0]), 0, WW), y = clamp(num(a[1]), 0, WH), mk = String(a[2]); if (Math.hypot(x - q.x, y - q.y) > 120) { q.rx = x; q.ry = y; } q.in = G.P[q.o].d0 && a[5] ? 1 : 0; q.x = x; q.y = y; q.h = num(a[4]) / 10; q.tgt = clamp(num(a[3]) | 0, 0, 310); if (!aimAt(q.tgt)) q.tgt = 0; if (q.tgt) q.show = 1; else q.show -= .05; q.hp.forEach((h, j) => { const v = num(mk[j]) * 11.2; if (h > 0 && !v) V.fall(q, j); q.hp[j] = Math.min(100, v); }); });
   if (Array.isArray(s.a)) G.A.forEach((t, i) => { const a = s.a[i]; if (!Array.isArray(a)) return; t.a = num(a[0]) / 50; const hp = clamp(num(a[1]), 0, t.max); if (hp < t.hp - 1) V.hurt(t, t.hp - hp); t.hp = hp; t.men = String(a[2]).split('.').slice(0, 2).map(v => clamp(num(v), 0, 100)); if (t.men.length < 2) t.men = [0, 0]; t.tgt = clamp(num(a[3]) | 0, 0, 299); if (!aimAt(t.tgt)) t.tgt = 0; });
   const old = new Map(G.B.map(b => [b.id, b])), B = [];
   for (const a of (Array.isArray(s.b) ? s.b.slice(0, 100) : [])) { if (!WP[a?.[4]] || !G.P[a[5]]) continue; const id = num(a[0]); let b = old.get(id); const x = num(a[1]), y = num(a[2]); if (b) { old.delete(id); const na = num(a[3]) / 50; if (Math.abs(angd(b.a, na)) > .1) { b.x = x; b.y = y; } else { b.x += (x - b.x) * .4; b.y += (y - b.y) * .4; } b.a = na; } else { b = { id, x, y, a: num(a[3]) / 50, w: a[4], o: a[5], l: .5, pen: WP[a[4]].pen || 40, d: WP[a[4]].d, rc: 0, up: num(a[6]) & 1, air: num(a[6]) & 2, aa: num(a[6]) & 4, ln: num(a[6]) >> 3 << 3 }; if (G.got) showShot(b); } B.push(b); G.bid = Math.max(G.bid, id + 500); }

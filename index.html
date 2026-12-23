@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="TanksOut!"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#12150e">
 <meta property="og:title" content="TanksOut!"><meta property="og:description" content="World War 2 battles with tanks, soldiers and planes. Free in your browser.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://victoraki321-cmd.github.io/tanksout/"><meta property="og:image" content="https://victoraki321-cmd.github.io/tanksout/share.jpg?1"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A Tiger tank at sunset with its commander in the hatch"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://victoraki321-cmd.github.io/tanksout/share.jpg?1">
+<meta property="og:type" content="website"><meta property="og:url" content="https://victoraki321-cmd.github.io/tanksout/"><meta property="og:image" content="https://victoraki321-cmd.github.io/tanksout/thumb.jpg"><meta property="og:image:width" content="1024"><meta property="og:image:height" content="1024"><meta property="og:image:alt" content="A Tiger tank at sunset with its commander in the hatch"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://victoraki321-cmd.github.io/tanksout/thumb.jpg">
 
 
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -240,7 +240,7 @@ header{background:repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1p
 .tm{padding:5px 7px!important;gap:6px!important;align-items:flex-start}.tm figure{width:58px;display:grid;justify-items:center;gap:1px;margin:0}.tm img{width:42px;height:42px;border-radius:50%;border:2px solid #4e86ad;object-fit:cover;background:#2b3025;transition:filter .3s,opacity .3s}#t1 img{border-color:#c0492e}.tm .me img{border-color:#ffd35c}.tm figcaption{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 14px/1.1 "Barlow Condensed",Arial;color:#f3ead2;text-shadow:0 1px 2px #000}.tm .me figcaption{color:#ffd35c}.tm .out img{filter:grayscale(1) brightness(.4)}.tm .out figcaption{color:#8b877a;text-decoration:line-through}#sb{height:68px!important}#flg{top:76px!important}
 @media(max-width:820px),(max-height:520px){#scat button{font-size:16px!important;padding:3px 12px!important;min-height:34px}#faces{grid-template-columns:repeat(4,minmax(0,1fr))}.pfp.big{width:70px;height:70px}#sb{height:48px!important}.tm{display:flex!important;padding:2px 4px!important;gap:3px!important}.tm figure{width:40px}.tm img{width:29px;height:29px;border-width:2px}.tm figcaption{font-size:11px}#flg{top:53px!important}#note{top:56px;font-size:16px}}
 @media(max-width:559px){#sb{top:0}.tm figure{width:34px}.tm img{width:25px;height:25px}.tm figcaption{font-size:10px}#sb .pt{padding:0 6px!important}#st{min-width:52px!important;font-size:18px!important}#quit{top:58px!important}#mapw{top:58px!important}#flg{top:104px!important}}
-#cls:not(.pl){grid-template-columns:repeat(4,minmax(0,1fr))!important}#cls:not(.pl) button{white-space:nowrap;font-size:16px!important}#grid .more{all:unset;cursor:pointer;width:140px;flex:none;align-self:stretch;display:grid!important;place-content:center;justify-items:center;gap:8px;border:2px dashed #f3ead266!important;border-radius:4px;background:#0d0f0a88;font:600 18px "Barlow Condensed",Arial;color:#f3ead2;text-align:center}#grid .more b{font:400 40px/.8 "Saira Stencil One",Impact;color:var(--hot)}
+#cls:not(.pl){grid-template-columns:repeat(5,minmax(0,1fr))!important}#cls:not(.pl) button{white-space:nowrap;font-size:15px!important;letter-spacing:-.02em;padding:8px 0!important}#grid .more{all:unset;cursor:pointer;width:140px;flex:none;align-self:stretch;display:grid!important;place-content:center;justify-items:center;gap:8px;border:2px dashed #f3ead266!important;border-radius:4px;background:#0d0f0a88;font:600 18px "Barlow Condensed",Arial;color:#f3ead2;text-align:center}#grid .more b{font:400 40px/.8 "Saira Stencil One",Impact;color:var(--hot)}
 #faces{max-width:400px}
 @media(max-width:820px),(max-height:520px){#sb .tm{display:flex!important}#cls:not(.pl) button{font-size:14px!important;letter-spacing:-.01em}}@media(min-width:600px) and (max-height:520px){#battle #mapw{top:54px!important}#battle #feed{top:176px!important}#faces{grid-template-columns:repeat(8,minmax(0,1fr))!important}}
 @media(max-width:559px){#sb .cb{display:none}#sb .tm figure{width:31px}#flg{top:112px!important;left:10px!important;transform:none!important}}
@@ -290,14 +290,14 @@ nav button{font:400 clamp(18px,1.6vw,24px)/1 "Saira Stencil One",Impact!importan
 <script>document.body.classList.add('titled');if(matchMedia('(pointer:coarse)').matches)document.getElementById('tgo').textContent='Tap to start'</script>
 <div id="boot"><h1>TanksOut!</h1><i><b id="bb"></b></i></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>window.BUILD=1798062618</script>
-<script src="tanks.js?v=1798062618"></script>
-<script src="models.js?v=1798062618"></script>
-<script src="battle.js?v=1798062618"></script>
-<script src="view.js?v=1798062618"></script>
-<script src="net.js?v=1798062618"></script>
-<script src="app.js?v=1798062618"></script>
-<script src="google.js?v=1798062618"></script>
+<script>window.BUILD=1798066163</script>
+<script src="tanks.js?v=1798066163"></script>
+<script src="models.js?v=1798066163"></script>
+<script src="battle.js?v=1798066163"></script>
+<script src="view.js?v=1798066163"></script>
+<script src="net.js?v=1798066163"></script>
+<script src="app.js?v=1798066163"></script>
+<script src="google.js?v=1798066163"></script>
 <style>
 button,a,input{touch-action:manipulation}html,body{overscroll-behavior:none}
 #cls.pl{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#f3ead266 transparent;padding-bottom:6px}#cls.pl button{flex:0 0 28.5%;scroll-snap-align:center;white-space:nowrap}
