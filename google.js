@@ -1,7 +1,7 @@
 // Optional: sign in with a Google account and keep the save in that person's own Google Drive, in a hidden folder only this game can open.
 // It switches itself on once the Client ID from Google Cloud Console is filled in here. The ID is public by design; there is no secret in this file.
 {
-  const CLIENT_ID = window.GOOGLE_ID ?? '', SCOPE = 'https://www.googleapis.com/auth/drive.appdata', API = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files', FILE = 'tanksout-save.json', K = 'tanksout-google';
+  const CLIENT_ID = window.GOOGLE_ID ?? '984072456557-81ktmrbe07vt0o9bc4bri2cq67kkmuk6.apps.googleusercontent.com', SCOPE = 'https://www.googleapis.com/auth/drive.appdata', API = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files', FILE = 'tanksout-save.json', K = 'tanksout-google';
   const $g = id => document.getElementById(id); let token = '', till = 0, client = null, file = '', tm = 0, busy = false, sent = -1;
   const say = (t, b) => { $g('gst').textContent = t; if (b) $g('gin').textContent = b; };
   const ask = async (url, o = {}) => { const r = await fetch(url, { ...o, headers: { Authorization: 'Bearer ' + token, ...(o.headers || {}) } }); if (!r.ok) throw Object.assign(new Error('drive'), { status: r.status }); return r; };
