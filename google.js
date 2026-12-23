@@ -3,7 +3,7 @@
 {
   const CLIENT_ID = window.GOOGLE_ID ?? '984072456557-81ktmrbe07vt0o9bc4bri2cq67kkmuk6.apps.googleusercontent.com', SCOPE = 'https://www.googleapis.com/auth/drive.appdata', API = 'https://www.googleapis.com/drive/v3/files', UP = 'https://www.googleapis.com/upload/drive/v3/files', FILE = 'tanksout-save.json', K = 'tanksout-google';
   const $g = id => document.getElementById(id); let token = '', till = 0, client = null, file = '', tm = 0, busy = false, sent = -1;
-  const say = (t, b) => { $g('gst').textContent = t; if (b) $g('gin').textContent = b; };
+  const say = (t, b) => { $g('gst').textContent = t; if (b) $g('gin').lastElementChild.textContent = b; };
   const ask = async (url, o = {}) => { const r = await fetch(url, { ...o, headers: { Authorization: 'Bearer ' + token, ...(o.headers || {}) } }); if (!r.ok) throw Object.assign(new Error('drive'), { status: r.status }); return r; };
   // newest save wins; the counter v goes up with every change
   async function sync() {
