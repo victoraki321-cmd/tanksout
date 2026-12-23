@@ -1,0 +1,17 @@
+TanksOut! Copyright © 2026 the creator of TanksOut! (all rights reserved)
+
+You may play TanksOut! for free, for your own personal use, on any device you own or are allowed to use. This permission can be ended if you break these terms.
+
+Without written permission you may not copy, sell, rent, re-upload or host the game; change it or make new games from its code, models, art, sounds or text; remove this notice; or use the name TanksOut! or its logo for another product.
+
+Do not cheat, disrupt matches, or harass other players.
+
+Videos, streams and screenshots of the game are welcome, including monetised ones, as long as they name the game.
+
+Gold, cards, crates and tanks are game items only. They have no money value and cannot be sold or exchanged.
+
+The game is provided as is, without any warranty. As far as the law allows, its creator is not liable for loss or damage from playing it. Nothing here limits rights the law gives you.
+
+Real vehicle, weapon and country names are used for history only. TanksOut! is not linked to or approved by any manufacturer, army or government.
+
+Made with three.js, © 2010 to 2023 three.js authors, and PeerJS, © 2015 Michelle Bu and Eric Zhang, both under the MIT licence. Fonts: Saira Stencil One and Barlow Condensed, under the SIL Open Font Licence 1.1. Those parts stay under their own licences.
