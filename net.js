@@ -2,7 +2,7 @@
 // Everyone talks through small public message relays over a normal secure web connection, so home wifi, mobile data and different countries all work.
 // When two players can also reach each other directly, their match switches to that quicker path; if it drops, the relay carries on.
 {
-  const APP = 'tanksout-gr-v3', OWNER = 'e7c0d019411b2a67b5eb5b1f1318fad1b3dede727174b0ce94d0d8afd0a465d1';
+  const APP = 'tanksout-gr-v4', OWNER = 'e7c0d019411b2a67b5eb5b1f1318fad1b3dede727174b0ce94d0d8afd0a465d1';
   const RELAYS = window.RELAYS || ['wss://broker.hivemq.com:8884/mqtt', 'wss://public:public@public.cloud.shiftr.io:443/', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'], ICE = window.ICE || [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }], NODIRECT = /[?&]relay\b/.test(location.search);
   const me = 'p' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join(''), okId = v => typeof v === 'string' && /^p[0-9a-f]{16}$/.test(v), okP = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, enc = new TextEncoder(), dec = new TextDecoder();
 
@@ -69,4 +69,14 @@
   })();
   const store = { get: async () => ({ exists: false, data: () => null }), set: async () => { } }; // the game already saves in this browser
   window.GAMEHOST = { use: async n => { if (n === 'user') return { id: async () => 'here', isOwner: () => own }; if (n === 'db') return { doc: () => store }; if (n !== 'room' || typeof WebSocket === 'undefined') return null; lobby ||= Object.assign(open('lobby', false), { join: async id => open(String(id), true) }); return lobby; }, net: () => ({ relays: (R || []).map(r => r.on), lag: (R || []).map(r => Math.round(r.slow)), rooms: [...rooms].map(r => [r.peers().length, r.direct()]) }) };
+
+  /* new versions: every open copy looks for one and reloads itself as soon as its player is back in the menu */
+  const B = window.BUILD | 0; let next = 0, busy = false;
+  const free = () => { const el = id => document.getElementById(id), up = id => el(id) && !el(id).hidden; return (typeof G === 'undefined' || !G || G.menu) && !el('boot') && !['vs', 'queue', 'res', 'got', 'pull', 'friend'].some(up) && !el('menu')?.classList.contains('busy') && document.activeElement?.tagName !== 'INPUT'; };
+  const turn = () => { if (!next || !free()) return; let n = 0; try { const k = 'tanksout-up-' + next; n = +(sessionStorage.getItem(k) || 0); if (n > 2) return; sessionStorage.setItem(k, n + 1); } catch { } const t = document.createElement('div'); t.setAttribute('role', 'status'); t.textContent = 'Updating TanksOut!'; t.style.cssText = 'position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#12150ef5;color:#f3ead2;font:400 34px "Saira Stencil One",Impact,sans-serif'; document.body.append(t); const v = next; next = 0; setTimeout(() => location.replace(location.pathname + '?v=' + v + (NODIRECT ? '&relay' : '')), 900); };
+  const look = async () => { if (!B || busy || next || document.hidden) return; busy = true; try { const r = await fetch('version.json?' + Date.now(), { cache: 'no-store' }); if (r.ok) { const v = (await r.json()).v | 0; if (v > B) next = v; } } catch { } busy = false; turn(); };
+  if (/[?&]v=\d+/.test(location.search)) history.replaceState(null, '', location.pathname + (NODIRECT ? '?relay' : '') + location.hash);
+  setInterval(look, 40000); setInterval(turn, 2000); setTimeout(look, 4000); document.addEventListener('visibilitychange', look);
+  // hearing from someone on a newer version is a hint to look straight away
+  const hint = setInterval(() => { if (!lobby) return; clearInterval(hint); if (B) lobby.presence({ v: B }).catch(() => { }); let at = 0; lobby.onPeers(e => { if (Date.now() - at > 8000 && e.peers.some(p => !p.sameTab && (p.presence.v | 0) > B)) { at = Date.now(); look(); } }); }, 1500);
 }
