@@ -111,8 +111,8 @@ let acT = -1, acN = 0; setInterval(() => { if (!AC || document.hidden) { acT = -
 for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => { if (!AC || AC.state !== 'running' || !wakeAudio.done || hush?.paused) wakeAudio(); }, { capture: true, passive: true });
 
 /* arena */
-const FLAGS = [[4.5, 3.5], [4.5, 11.5], [5.5, 7.5]]; // the home flags of the left side, in tiles; the right side is the same turned round
-function mkFlags() { const F = FLAGS.map(([c, r]) => ({ x: c * T, y: r * T, o: 0 })); return [...F, { x: WW / 2, y: LY / 2, o: -1, mid: 1 }, ...F.map(f => ({ x: WW - f.x, y: LY - f.y, o: 1 })), ...[[5 * T, 0], [WW / 2, -1], [WW - 5 * T, 1]].map(([x, o]) => ({ x, y: o < 0 ? LY + 1.5 * T : SEAY, o, sea: 1, mid: o < 0 ? 1 : 0 }))].map((f, i) => ({ ...f, i, v: f.o < 0 ? 0 : f.o ? 1 : -1, n: 'ABCDEFGHIJ'[i] })); } // the last three float on the sea, for ships
+const FLAGS = [[5.5, 7.5]]; // the home flags of the left side, in tiles; the right side is the same turned round
+function mkFlags() { const F = FLAGS.map(([c, r]) => ({ x: c * T, y: r * T, o: 0 })); return [...F, { x: WW / 2, y: LY / 2, o: -1, mid: 1 }, ...F.map(f => ({ x: WW - f.x, y: LY - f.y, o: 1 })), { x: WW / 2, y: LY + 1.5 * T, o: -1, sea: 1 }].map((f, i) => ({ ...f, i, v: f.o < 0 ? 0 : f.o ? 1 : -1, n: 'A★BS'[i] })); } // the last three float on the sea, for ships
 /* defence: a bunker with four guns and a minefield. The other side gets three and a half minutes to blow it up */
 const KDEF = { hl: 64, hwid: 96, ar: [0, 0, 0], sl: [1, 1, 1], r: 90 }, KHP = 11000, PREP = 10, KX = 5 * T, X3 = () => G.K ? [...G.T, ...G.A, G.K] : [...G.T, ...G.A], frozen = p => G.pr > 0 && p.team !== G.df;
 const guard = () => [G.K.x + (G.df ? -1 : 1) * 165, G.K.y];
@@ -259,7 +259,7 @@ function flags(dt) { // stand by a flag to turn it; every flag held fills the ba
     f.w = w[0] && w[1] ? 3 : w[0] ? 1 : w[1] ? 2 : 0; const home = f.o < 0 ? 0 : f.o ? 1 : -1;
     if (f.w === 1 || f.w === 2) { const d = f.w === 2 ? 1 : -1, t = f.w - 1; f.v = clamp(f.v + d * dt * .3 * Math.min(2, w[t]), -1, 1); if (f.o >= 0 && f.o !== t && f.v * d >= 0) { f.o = -1; fxEv('flag', f.x, f.y, -1); } if (f.o < 0 && f.v * d >= 1) { f.o = t; fxEv('flag', f.x, f.y, t); } }
     else if (!f.w) f.v += clamp(home - f.v, -dt * .12, dt * .12);
-    if (f.o >= 0) G.sc[f.o] = Math.min(100, G.sc[f.o] + dt * .14 * (f.sea ? G.m.mode === 1 ? f.mid ? 4 : 2.4 : f.mid ? 1.5 : .8 : f.mid ? 2 : 1));
+    if (f.o >= 0) G.sc[f.o] = Math.min(100, G.sc[f.o] + dt * .14 * (f.sea ? G.m.mode === 1 ? 4 : 2 : f.mid ? 3.4 : 2));
   }
   if (Math.max(...G.sc) >= 100) G.over = G.sc[0] >= G.sc[1] ? 0 : 1;
 }
