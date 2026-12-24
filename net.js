@@ -7,15 +7,15 @@
   if (location.hostname === OLDH) fetch(to + 'version.json?' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => { // only once the new address has this version
     if (!(j.v >= (window.BUILD | 0))) return; let h = /^#owner-/.test(location.hash) ? location.hash : ''; try { const s = localStorage.getItem(KEY); if (!h && s && s.length < 60000) h = '#save=' + encodeURIComponent(s); } catch { } location.replace(to + h);
   }).catch(() => { });
-  else { // arriving with progress: only plain numbers and short plain texts are taken over, and never on top of games already played here
+  else { // arriving with progress: only plain numbers and short plain texts are taken over, and games already played here are joined with it, never replaced
     const m = /^#save=(.+)$/.exec(location.hash); if (m) { history.replaceState(null, '', location.pathname + location.search); try {
       const clean = (v, d = 0) => { if (typeof v === 'boolean' || Number.isFinite(v)) return v; if (typeof v === 'string') return /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{1,40000}$/.test(v) ? v : v.replace(/[<>&"'`\\]/g, '').slice(0, 60); if (d > 4 || !v || typeof v !== 'object') return undefined; if (Array.isArray(v)) return v.slice(0, 60).map(x => clean(x, d + 1)); const o = {}; for (const k of Object.keys(v).slice(0, 120)) { if (k === '__proto__') continue; const x = clean(v[k], d + 1); if (x !== undefined) o[k.replace(/[<>&"'`\\]/g, '')] = x; } return o; };
-      const s = clean(JSON.parse(decodeURIComponent(m[1]))), had = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.own && typeof s.own === 'object' && Number.isFinite(s.v) && !(had && had.g > 0)) localStorage.setItem(KEY, JSON.stringify(s));
+      const s = clean(JSON.parse(decodeURIComponent(m[1]))); if (s && s.own && typeof s.own === 'object' && Number.isFinite(s.v)) { const had = JSON.parse(localStorage.getItem(KEY) || 'null'); if (had && had.g > 0) { delete s.ow; window.CAME = s; } else localStorage.setItem(KEY, JSON.stringify(s)); }
     } catch { } }
   }
 }
 {
-  const APP = 'tanksout-gr-v12', OWNER = 'e7c0d019411b2a67b5eb5b1f1318fad1b3dede727174b0ce94d0d8afd0a465d1';
+  const APP = 'tanksout-gr-v13', OWNER = 'e7c0d019411b2a67b5eb5b1f1318fad1b3dede727174b0ce94d0d8afd0a465d1';
   const RELAYS = window.RELAYS || ['wss://broker.hivemq.com:8884/mqtt', 'wss://public:public@public.cloud.shiftr.io:443/', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'], ICE = window.ICE || [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }], NODIRECT = /[?&]relay\b/.test(location.search);
   const me = 'p' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join(''), okId = v => typeof v === 'string' && /^p[0-9a-f]{16}$/.test(v), okP = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, enc = new TextEncoder(), dec = new TextDecoder();
 
