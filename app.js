@@ -83,7 +83,7 @@
   rail($('grid')); rail($('line'));
   $('me').onclick = () => { snd('ui'); go('set'); };
   const bars = (i, u, k = 1, gr) => { const t = TANKS[i], d = defOf(i, u, gr), b = (ic, n, v, base, mx, tx) => `<div class="bar" title="${n}">${ico(ic)}<em>${n}</em><i><u style="width:${Math.min(100, v / mx * 100)}%"></u><b style="width:${Math.min(100, base / mx * 100)}%"></b></i><span aria-label="${n} ${tx}">${tx}</span></div>`;
-    return b('hit', 'Damage', d.dm * k, t.dm, 700, Math.round(d.dm * k)) + b('dart', 'Penetration', d.pen, t.pen, 276, Math.round(d.pen) + ' mm') + (t.inf || t.air ? '' : b('armour', 'Front armour', d.ar[0], t.ar[0], 240, Math.round(d.ar[0]) + ' mm')) + b('heart', 'Toughness', d.hp * k, t.hp, 4300, Math.round(d.hp * k)) + b('engine', 'Speed', d.kmh, t.kmh, 77, Math.round(d.kmh) + ' km/h') + b('clock', 'Reload', 1 / d.rl, 1 / t.rl, 1.05, d.rl.toFixed(1) + ' s'); };
+    return b('hit', 'Damage', d.dm * k, t.dm, 700, Math.round(d.dm * k)) + b('dart', 'Penetration', d.pen, t.pen, 276, Math.round(d.pen) + ' mm') + (t.inf || t.air ? '' : b('armour', 'Front armour', d.ar[0], t.ar[0], 240, Math.round(d.ar[0]) + ' mm')) + (t.air ? '' : b('range', 'Range', d.rng, t.rng, 560, Math.round(d.rng / 8.8) + ' m')) + b('heart', 'Toughness', d.hp * k, t.hp, 4300, Math.round(d.hp * k)) + b('engine', 'Speed', d.kmh, t.kmh, 77, Math.round(d.kmh) + ' km/h') + b('clock', 'Reload', 1 / d.rl, 1 / t.rl, 1.05, d.rl.toFixed(1) + ' s'); };
   /* store: a line of tanks for each nation, held to buy, then the tank rolls into the light */
   let cat = 't'; const toStore = i => { go('store'); view = i; cat = kindOf(i); nat = TANKS[i].na; showT(i); shop(); frameCam(); };
   function shop() {
