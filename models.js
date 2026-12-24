@@ -697,6 +697,31 @@ function truckGeo() {
   for (const q of [-1, 1]) wheel(0, .86, q, 0); const f = w.geos()[0]; for (const A of ['p', 'n', 'c', 'a']) w[A] = []; for (const q of [-1, 1]) wheel(0, .92, q, 1); const g = w.geos()[0]; for (const x of [2.1, -1.35, -2.4]) s.cyl([x, .5, -.8], [x, .5, .8], .06, .06, IR, 10, 0);
   Solid.lo = lo0; return truckC[id] = { b: s.geos()[0], f, g };
 }
+/* the bunker: poured concrete with stepped gun slits, a thick roof with earth on it, a steel door at the back. It faces +x */
+let BUNK = null; function bunkerGeo() {
+  if (BUNK) return BUNK; const s = new Solid('#8f8c80'), m = new Solid('#5b6046'), C1 = '#7d7a6d', C2 = '#6a675c', C3 = '#8a8779', DK = '#14150f', EA = '#5d6338', rr = (() => { let q = 7; return (a = 0, b = 1) => { q = q * 16807 % 2147483647; return a + q / 2147483647 * (b - a); }; })();
+  const slab = (x0, x1, z0, z1, y0, y1, t, col, o = .5) => s.add([[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1], [x0 + t, y1, z0 + t], [x1 - t, y1, z0 + t], [x1 - t, y1, z1 - t], [x0 + t, y1, z1 - t]], [[3, 2, 1, 0], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]].map(f => [...f].reverse()), col, o);
+  slab(-64, 66, -98, 98, 0, 5, 1.500, C2); slab(-58, 58, -90, 90, 5, 40, 5, C1); slab(-62, 62, -94, 94, 40, 52, 2.500, C3); slab(-40, 34, -58, 58, 52, 60, 6, C2); // foundation, walls, roof, crown
+  // lines left by the planks of the mould
+  for (const y of [12, 19, 26, 33]) { const t = 5 * (y - 5) / 35; for (const q of [-1, 1]) s.box(0, y, q * (90 - t + .1), 114 - t * 2, .5, .5, C2, 0); s.box(58 - t + .1, y, 0, .5, .5, 178 - t * 2, C2, 0); s.box(-58 + t - .1, y, 0, .5, .5, 178 - t * 2, C2, 0); }
+  for (let i = 0; i < 26; i++) { const z = rr(-84, 84), y = rr(9, 30), t = 5 * (y + 3 - 5) / 35; s.box(58 - t - .1, y, z, .9, rr(3, 8), .35, C2, 0); }
+  // gun slits: a stepped frame with darkness behind and a machine gun looking out
+  const slit = (x, y, z, w, a) => { const c = Math.cos(a), n = Math.sin(a), P = (d, u, v) => [x + c * d - n * v, y + u, z + n * d + c * v], fr = (d, h, hw, hh, col) => { const V = [], b = 1.4; for (const e of [d, d + h]) for (const [v, u] of [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh], [-hw + b * 2, -hh + b], [hw - b * 2, -hh + b], [hw - b * 2, hh - b], [-hw + b * 2, hh - b]]) V.push(P(e, u, v)); const F = []; for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; F.push([8 + i, 8 + j, 12 + j, 12 + i].reverse(), [i, j, 8 + j, 8 + i].reverse(), [4 + i, 4 + j, 12 + j, 12 + i]); } s.add(V, F, col, 0); }; fr(-1, 4, w, 7.500, C3); fr(-2, 3, w - 3, 6, C2); const V = [[-w, -6], [w, -6], [w, 6], [-w, 6]].map(([v, u]) => P(.9, u, v)); s.add([...V, ...V.map(q => [...q])], [[3, 2, 1, 0]], DK, 0); m.cyl(P(-2, 0, 0), P(9, .3, 0), 1.250, 1.100, '#2b2c28', 12, .1); m.cyl(P(9, .3, 0), P(14, .4, 0), .7, .7, '#23241f', 10, 0); m.cyl(P(14, .4, 0), P(16, .45, 0), 1.100, 1.250, '#1f201c', 10, .1); };
+  slit(55.500, 23, -48, 17, 0); slit(55.500, 23, 48, 17, 0); slit(0, 24, 86.500, 14, Math.PI / 2); slit(0, 24, -86.500, 14, -Math.PI / 2);
+  // observation cupola in the middle front
+  m.cyl([14, 58, 0], [14, 68, 0], 15, 13.500, '#6b6e5c', 28, .4); m.cyl([14, 68, 0], [14, 71, 0], 14.500, 10, '#5d604f', 28, .4); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; m.box(14 + Math.cos(a) * 14.2, 64, Math.sin(a) * 14.2, Math.abs(Math.sin(a)) * 5 + 1.2, 2.200, Math.abs(Math.cos(a)) * 5 + 1.2, DK, 0); }
+  // steel door, steps, vents, lamp, ammunition
+  s.box(-56, 18, 0, 4, 27, 26, C3, .3); m.box(-58.300, 16.500, 0, 1.600, 22, 17, '#4b5140', .3); for (const y of [9, 24]) m.box(-59.400, y, 0, 1, 2.400, 17, '#3c4133', .1); m.cyl([-59.500, 16.500, 5], [-61, 16.500, 5], 1.500, 1.500, '#8d8f86', 12, .1); s.box(-66, 1.800, 0, 9, 3.600, 24, C2, .3);
+  for (const z of [-44, 44]) { m.cyl([-24, 52, z], [-24, 66, z], 3, 3, '#6b6e5c', 16, .2); m.cyl([-24, 66, z], [-24, 69, z], 5.200, 3, '#5d604f', 16, .2); } m.tube([[-10, 60, 34, .5], [-10, 88, 34, .3]], '#3a3b34', 6, 0); m.cyl([-10, 60, 34], [-10, 62, 34], 1.600, 1.400, '#3a3b34', 10, .1);
+  for (let i = 0; i < 4; i++) m.box(-72 + (i % 2) * 7, 3.500 + (i > 1 ? 7 : 0), 38 + (i > 1 ? 3 : i * 2), 13, 6.600, 9, i % 2 ? '#59603d' : '#6b5a38', .3);
+  // steel hooks and dark streaks under the roof
+  for (let i = 0; i < 12; i++) { const z = -84 + i * 15.300; m.tube([[62, 46, z - 2, .5], [64.500, 46, z, .5], [62, 46, z + 2, .5]], '#6e4a30', 6, 0); }
+  // earth and grass on the roof
+  const e = new Solid(EA); for (const x of [-20, 20]) s.box(x, 52.2, 0, .7, .5, 184, C2, 0); for (const z of [-62, 62]) s.box(0, 52.2, z, 118, .5, .7, C2, 0);
+  for (let i = 0; i < 150; i++) { const q = rr() < .5 ? -1 : 1, z = q * (92 - Math.pow(rr(), 1.700) * 34), x = rr(-58, 58); e.ball(x, 52.1, z, rr(5, 12), rr(.5, 1.500), rr(4, 9), ['#5d6338', '#6b6a3e', '#53592f'][i % 3], 9, 0); }
+  // sandbags along the front and beside the door
+  const bg = new Solid(); bg.ik = .8; for (let r2 = 0; r2 < 3; r2++) for (let i = 0; i < 9 - r2; i++) { const z = -84 + (i + r2 * .5) * 21; if (Math.abs(z) < 26) continue; for (const d of [0]) bag(bg, 78 + d, 2.600 + r2 * 4.300, z, Math.PI / 2, 20, 5.600, 9, i * 3 + r2 * 7, 0); } for (const q of [-1, 1]) for (let r2 = 0; r2 < 3; r2++) for (let i = 0; i < 3; i++) bag(bg, -82 + i * 11 + (r2 % 2) * 4, 2.600 + r2 * 4.300, q * 24, 0, 13, 5.400, 8, i + r2 * 5 + (q > 0 ? 9 : 0), 0);
+  return BUNK = { s: s.geos(), m: m.geos(), e: e.geos(), b: bg.geos() }; }
 /* roof ring with the big machine gun; turns with the aim */
 let trGun = null; function truckGun() { if (trGun) return trGun; const s = new Solid('#626039'), G3 = '#2b2c2b', G4 = '#3a3b39';
   s.cyl([0, -.02, 0], [0, .06, 0], .2, .2, G4, 18, .01); s.cyl([.36, -.05, 0], [.36, .26, 0], .045, .04, 'P.8', 10, .01); s.box(.36, .28, 0, .2, .05, .13, 'P.7', .01);

@@ -15,7 +15,7 @@
   }
 }
 {
-  const APP = 'tanksout-gr-v11', OWNER = 'e7c0d019411b2a67b5eb5b1f1318fad1b3dede727174b0ce94d0d8afd0a465d1';
+  const APP = 'tanksout-gr-v12', OWNER = 'e7c0d019411b2a67b5eb5b1f1318fad1b3dede727174b0ce94d0d8afd0a465d1';
   const RELAYS = window.RELAYS || ['wss://broker.hivemq.com:8884/mqtt', 'wss://public:public@public.cloud.shiftr.io:443/', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'], ICE = window.ICE || [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }, { urls: 'stun:stun.cloudflare.com:3478' }], NODIRECT = /[?&]relay\b/.test(location.search);
   const me = 'p' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join(''), okId = v => typeof v === 'string' && /^p[0-9a-f]{16}$/.test(v), okP = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {}, enc = new TextEncoder(), dec = new TextDecoder();
 
