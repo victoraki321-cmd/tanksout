@@ -1,10 +1,10 @@
 // The sixteen tanks: published-style figures, guns, and card markup. Models are in models.js.
 const TAU = Math.PI * 2;
 const RAR = [
-  { n: 'Common', t: ['#f1f5f9', '#b4bfcb', '#5f6b78'], price: 200 },
-  { n: 'Rare', t: ['#d3e6ee', '#7fa9bd', '#2f5568'], price: 500 },
-  { n: 'Epic', t: ['#f3d9c4', '#c98556', '#6e3a1c'], price: 1200 },
-  { n: 'Legendary', t: ['#fff3b0', '#ffc233', '#b87a00'], price: 2500 },
+  { n: 'Common', t: ['#f1f5f9', '#b4bfcb', '#5f6b78'], price: 150 },
+  { n: 'Rare', t: ['#d3e6ee', '#7fa9bd', '#2f5568'], price: 350 },
+  { n: 'Epic', t: ['#f3d9c4', '#c98556', '#6e3a1c'], price: 800 },
+  { n: 'Legendary', t: ['#fff3b0', '#ffc233', '#b87a00'], price: 1600 },
 ];
 // ar: plate thickness mm [front, side, rear]; sl: slope multiplier; pen: mm at short range; kmh; rl reload s; tv turret rad/s; L,W metres
 const TANKS = [
@@ -24,12 +24,12 @@ const TANKS = [
   { n: 'Panther G', q: 3, na: 'Germany', y: 1944, gun: '7.5 cm KwK 42', cal: 75, pen: 172, dm: 226, v: 1320, rl: 1.75, tv: 2.6, hp: 1270, kmh: 48, ar: [80, 50, 40], sl: [1.74, 1.14, 1.15], L: 6.87, W: 3.27, d: 'A steep glacis in front, thin plate on the flanks. Mind your sides.', ab: ['heal','Field workshop','Repairs 35% of your tank and 20% of allies near you.',13] },
   { n: 'IS-2', q: 3, na: 'USSR', y: 1944, gun: '122 mm D-25T', cal: 122, pen: 175, dm: 430, v: 1040, rl: 3.6, tv: 2, hp: 1420, kmh: 37, ar: [120, 90, 60], sl: [1.4, 1.1, 1.3], L: 6.77, W: 3.09, d: 'One enormous shell at a time. It usually only needed one.', ab: ['he','122 mm blast','Fires a huge blast shell at once. It hits everyone near it.',11] },
   { n: 'M26 Pershing', q: 3, na: 'USA', y: 1945, gun: '90 mm M3', cal: 90, pen: 162, dm: 266, v: 1140, rl: 2, tv: 3.2, hp: 1330, kmh: 40, ar: [102, 76, 51], sl: [1.44, 1, 1], L: 6.33, W: 3.51, d: 'Reached Europe in the last months of the war, in very small numbers.', ab: ['shield','Steel wall','Stops the next two hits completely. Lasts 7 seconds.',13] },
-  { n: 'Maus', q: 3, na: 'Germany', y: 1944, price: 6000, gun: '12.8 cm KwK 44', cal: 128, pen: 230, dm: 490, v: 1120, rl: 3.4, tv: 1.1, hp: 1950, kmh: 13, ar: [200, 180, 150], sl: [1.5, 1.1, 1.18], L: 9, W: 3.67, d: '188 tonnes. Only two were ever built.', ab: ['load','Giant shell','Your next shot explodes in a giant blast that hits everyone near it.',14] },
+  { n: 'Maus', q: 3, na: 'Germany', y: 1944, price: 3500, gun: '12.8 cm KwK 44', cal: 128, pen: 230, dm: 490, v: 1120, rl: 3.4, tv: 1.1, hp: 1950, kmh: 13, ar: [200, 180, 150], sl: [1.5, 1.1, 1.18], L: 9, W: 3.67, d: '188 tonnes. Only two were ever built.', ab: ['load','Giant shell','Your next shot explodes in a giant blast that hits everyone near it.',14] },
   { n: 'Mark I', q: 0, na: 'UK', y: 1916, price: 100, gun: '6-pounder', cal: 57, pen: 62, dm: 96, v: 900, rl: 1.15, tv: 2.2, hp: 900, kmh: 9, ar: [30, 24, 20], sl: [1.05, 1, 1], L: 8, W: 3.4, d: 'The first tank ever to go into battle, on the Somme in September 1916.', ab: ['fort','Land ship','For 4 seconds you take 70% less damage, and whoever hits you is hurt back.',13] },
   { n: 'Renault FT', q: 0, na: 'France', y: 1917, price: 120, gun: '37 mm Puteaux', cal: 37, pen: 60, dm: 82, v: 950, rl: .8, tv: 3.4, hp: 800, kmh: 20, ar: [32, 22, 22], sl: [1.1, 1, 1], L: 4.6, W: 1.9, d: 'The first tank with a turret that turns all the way round.', ab: ['turbo','Full throttle','Drive 70% faster for 3 seconds.',9] },
   { n: 'BT-7', q: 1, na: 'USSR', y: 1935, gun: '45 mm 20-K', cal: 45, pen: 88, dm: 122, v: 1120, rl: .95, tv: 3.8, hp: 820, kmh: 72, ar: [38, 22, 20], sl: [1.5, 1, 1], L: 5.66, W: 2.5, d: 'A very fast tank that could even drive on its wheels without tracks.', ab: ['dash','Cavalry charge','Surge forward, flatten trees and ram for 190 damage.',7] },
   { n: 'M18 Hellcat', q: 2, na: 'USA', y: 1943, gun: '76 mm M1A1', cal: 76, pen: 140, dm: 212, v: 1200, rl: 1.5, tv: 3.4, hp: 820, kmh: 76, ar: [25, 13, 13], sl: [1.5, 1, 1], L: 5.6, W: 2.87, d: 'The fastest tracked fighter of the war, with paper-thin armour.', ab: ['ghost','Hit and run','Vanish in smoke and drive faster for 4 seconds, or until you fire.',11] },
-  { n: 'Tiger II', q: 3, na: 'Germany', y: 1944, price: 4000, gun: '8.8 cm KwK 43', cal: 88, pen: 215, dm: 290, v: 1350, rl: 2.1, tv: 1.7, hp: 1620, kmh: 34, ar: [150, 80, 80], sl: [1.5, 1.1, 1.15], L: 7.4, W: 3.7, d: 'The King Tiger. Hardly anything could get through it from the front.', ab: ['rail','Royal shot','Your next shell does 60% more damage and flies twice as far.',11] },
+  { n: 'Tiger II', q: 3, na: 'Germany', y: 1944, price: 2500, gun: '8.8 cm KwK 43', cal: 88, pen: 215, dm: 290, v: 1350, rl: 2.1, tv: 1.7, hp: 1620, kmh: 34, ar: [150, 80, 80], sl: [1.5, 1.1, 1.15], L: 7.4, W: 3.7, d: 'The King Tiger. Hardly anything could get through it from the front.', ab: ['rail','Royal shot','Your next shell does 60% more damage and flies twice as far.',11] },
 ];
 const NTK = TANKS.length; // everything after this index is a soldier
 TANKS.push(
@@ -47,11 +47,11 @@ TANKS.push(
   // the two free ones to start with. They stand at the end so that older saves keep pointing at the right soldier or plane
   { n: 'Rifleman', inf: 'rifle', q: 0, na: 'UK', y: 1940, price: 0, gun: 'Lee-Enfield No. 4', cal: 7.7, pen: 72, dm: 66, v: 1350, rl: .667, tv: 9, hp: 560, kmh: 27, ar: [0, 0, 0], sl: [1, 1, 1], L: 1.6, W: 1.6, d: '', ab: ['grenade', 'Grenade', 'Throws a grenade where you aim. The blast hurts everyone near it.', 9] },
   { n: 'Gladiator', air: 1, q: 0, na: 'UK', y: 1937, price: 0, gun: 'Four .303 guns', cal: 7.7, pen: 22, dm: 18, v: 1000, rng: 480, rl: .075, tv: 20, hp: 660, kmh: 414, ar: [6, 6, 6], sl: [1, 1, 1], L: 8.4, W: 9.8, d: '', sp: 152, hr: 2.2, bm: [2, 95, 56, .18], ab: ['bomb', 'Light bombs', 'Drops two small bombs on the orange ring.', 13] },
-  { n: 'Truck squad', inf: 'truck', q: 2, na: 'USA', y: 1943, price: 2500, gun: 'M1 carbine', cal: 7.6, pen: 60, dm: 52, v: 1250, rl: .4, tv: 9, hp: 880, kmh: 28, ar: [8, 6, 6], sl: [1, 1, 1], L: 1.6, W: 1.6, d: '', ab: ['truck', 'Everybody out', 'All soldiers jump off the truck. The medics heal every friend inside the green ring. Press again next to the truck to drive on.', 3] });
-{ const P = { Sniper: 300, Rocket: 600, 'Machine gun': 900, Spitfire: 500, Stuka: 800, 'IL-2': 1100, 'Bf 109': 1300, 'P-51 Mustang': 2000, Mosquito: 2600, 'Me 262': 5000 }; for (const t of TANKS) if (P[t.n]) t.price = P[t.n]; }
+  { n: 'Truck squad', inf: 'truck', q: 2, na: 'USA', y: 1943, price: 2500, gun: 'M1 carbine', cal: 7.6, pen: 60, dm: 52, v: 1250, rl: .4, tv: 9, hp: 1240, kmh: 28, ar: [12, 8, 8], sl: [1, 1, 1], L: 1.6, W: 1.6, d: '', ab: ['truck', 'Everybody out', 'All 18 soldiers jump off the truck. The three medics heal every friend inside the green ring. Press again next to the truck to drive on.', 3] });
+{ const P = { Sniper: 200, Rocket: 400, 'Machine gun': 600, 'Truck squad': 1200, Spitfire: 350, Stuka: 550, 'IL-2': 750, 'Bf 109': 900, 'P-51 Mustang': 1300, Mosquito: 1700, 'Me 262': 3000 }; for (const t of TANKS) if (P[t.n]) t.price = P[t.n]; }
 const INFS = [NTK + 10, NTK, NTK + 1, NTK + 2, NTK + 12], AIRS = [NTK + 11, ...[3, 4, 5, 6, 7, 8, 9].map(k => NTK + k)], kindOf = i => TANKS[i].inf ? 'i' : TANKS[i].air ? 'a' : 't';
 // the rank that opens each tank in the store
-const NEED = [1, 1, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 14, 13, 17, 15, 20, 1, 1, 3, 12, 18, 2, 3, 5, 2, 4, 5, 6, 8, 12, 19, 1, 1, 7];
+const NEED = [1, 1, 1, 2, 2, 3, 3, 4, 5, 5, 6, 6, 8, 7, 10, 9, 12, 1, 1, 2, 7, 11, 2, 2, 3, 2, 3, 3, 4, 5, 7, 11, 1, 1, 4];
 const AIRSP = Object.fromEntries(TANKS.filter(t => t.air).map(t => [t.n, [t.sp, t.hr]]));
 TANKS.forEach((t, i) => { t.i = i; t.need = NEED[i]; t.rl = +(t.rl * 1.5).toFixed(2); t.hp = Math.round(t.hp * [1, 1.08, 1.2, 1.35][t.q] / 10) * 10; t.dm = Math.round(t.dm * [1, 1.04, 1.1, 1.18][t.q]); t.sp = Math.round(t.kmh * 1.25 + 30); t.hr = .5 + t.kmh / 75; t.mass = t.L * t.W * (40 + t.ar[0] + t.ar[1]) / 1000; if (t.inf) { t.sp = 44 + t.kmh; t.r = 8; } t.rng = Math.round(t.air ? t.rng * .8 : t.inf ? { snipe: 540, rocket: 400, mg: 350, rifle: 400, truck: 370 }[t.inf] : 320 + Math.min(t.cal, 130) * .85 + (t.pen > 170 ? 35 : 0)); t.hl = t.L * 5.4; t.hwid = t.W * 5.4; if (t.air) { t.hp = Math.round(t.hp * 1.75 / 10) * 10; t.sp = AIRSP[t.n][0]; t.hr = AIRSP[t.n][1]; t.hl = 36; t.hwid = 42; } });
 // shells: one per tank, then the two blast rounds
