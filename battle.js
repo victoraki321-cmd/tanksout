@@ -24,6 +24,13 @@ const SEA = [
   ['~~~~~~..~~~~.', '~~~~~~~~~~~~~', '~~~~~~~~~~~~~', '~~~~~~~#~~~~~', '~~~~~~~~~~~~~', '~~~~~~~~~~~~#', '~~~~~##~~~~~~', '~~~~~~~~~~~~~', '~~~~~~~~~~~~~'],
   ['~~...~~~~~~~~', '~~~~~~~~~~~~~', '~~~~~~~~~~~~~', '~~~~~~~~~~#~~', '~~~~~~#~~~~~~', '~~~~~~#~~~~~~', '~~~~~~~~~~~~~', '~~~~~~~~~~~~~', '~~~~~~~~~~~~~'],
   ['~~~...~~~~~..', '~~~~~~~~~~~~~', '~~~~~~~~~~~~~', '~~~~~##~~~~~~', '~~~~~~~~~~~#~', '~~~~~~~~~~~~~', '~~~~~~~#~~~~~', '~~~~~~~~~~~~~', '~~~~~~~~~~~~~']];
+// water cut into the land, the same on both sides: row, first column (its mirror is the last), and columns left dry in the middle
+const BAY = [
+  [[9, 11], [10, 10], [11, 10], [12, 9], [13, 9], [14, 8]], // Pinewood: a bay up to the road
+  [[10, 11], [11, 10], [12, 9], [13, 9], [14, 8]], // River ford: the river opens into an estuary
+  [[9, 8, 12], [10, 7, 12], [11, 7, 12], [12, 7, 12], [13, 7, 12], [14, 7, 12]], // Winter pines: two fjords with a headland between them
+  [[9, 9], [10, 8], [11, 8], [12, 8], [13, 7], [14, 7]], // Morning pines: a wide lagoon
+  [[8, 9, 11], [9, 9], [10, 8], [11, 8], [12, 8], [13, 7], [14, 6]]]; // Jungle: a broad river mouth, the deepest of all
 const FX = ['turbo', 'brace', 'rapid', 'dash', 'cloak', 'shield', 'slow', 'pierce', 'burn', 'prot', 'show', 'load', 'flame', 'drive'];
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const angd = (a, b) => { let d = (b - a) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
@@ -98,7 +105,7 @@ for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(
 
 /* arena */
 const FLAGS = [[4.5, 3.5], [4.5, 11.5], [7.5, 7.5]]; // the home flags of the left side, in tiles; the right side is the same turned round
-function mkFlags() { const F = FLAGS.map(([c, r]) => ({ x: c * T, y: r * T, o: 0 })); return [...F, { x: WW / 2, y: LY / 2, o: -1, mid: 1 }, ...F.map(f => ({ x: WW - f.x, y: LY - f.y, o: 1 })), ...[[5 * T, 0], [WW / 2, -1], [WW - 5 * T, 1]].map(([x, o]) => ({ x, y: SEAY, o, sea: 1, mid: o < 0 ? 1 : 0 }))].map((f, i) => ({ ...f, i, v: f.o < 0 ? 0 : f.o ? 1 : -1, n: 'ABCDEFGHIJ'[i] })); } // the last three float on the sea, for ships
+function mkFlags() { const F = FLAGS.map(([c, r]) => ({ x: c * T, y: r * T, o: 0 })); return [...F, { x: WW / 2, y: LY / 2, o: -1, mid: 1 }, ...F.map(f => ({ x: WW - f.x, y: LY - f.y, o: 1 })), ...[[5 * T, 0], [WW / 2, -1], [WW - 5 * T, 1]].map(([x, o]) => ({ x, y: o < 0 ? LY + 2.3 * T : SEAY, o, sea: 1, mid: o < 0 ? 1 : 0 }))].map((f, i) => ({ ...f, i, v: f.o < 0 ? 0 : f.o ? 1 : -1, n: 'ABCDEFGHIJ'[i] })); } // the last three float on the sea, for ships
 /* defence: a bunker with four guns and a minefield. The other side gets three and a half minutes to blow it up */
 const KDEF = { hl: 64, hwid: 96, ar: [0, 0, 0], sl: [1, 1, 1], r: 90 }, KHP = 11000, PREP = 10, KX = 5 * T, X3 = () => G.K ? [...G.T, ...G.A, G.K] : [...G.T, ...G.A], frozen = p => G.pr > 0 && p.team !== G.df;
 const guard = () => [G.K.x + (G.df ? -1 : 1) * 165, G.K.y];
@@ -114,10 +121,13 @@ function defence(dt) {
 function buildMap(i, kd, df = 0, menu) {
   GH = menu ? LH : LH + SEAH; WH = GH * T; const g = []; const m = MAPS[i].m, sea = SEA[i];
   for (let r = 0; r < GH; r++) { g[r] = []; for (let c = 0; c < GW; c++) g[r][c] = r >= LH ? sea[r - LH][c < 13 ? c : GW - 1 - c] : c < 13 ? m[r][c] : m[LH - 1 - r][GW - 1 - c]; }
+  if (!menu) for (const [r, a, dry] of BAY[i]) for (let c = a; c < GW - a; c++) if (!(dry && c >= dry && c < GW - dry)) g[r][c] = '~';
+  if (!menu && i === 3) for (const c of [12, 13]) g[12][c] = '#'; /* an island in the lagoon */
+  if (!menu) for (let c = 0; c < GW; c++) if (g[LH][c] === '.' && g[LH - 1][c] === '~') g[LH][c] = '~'; // no sandbank across the mouth of a bay
   if (kd === 'f') for (const f of mkFlags()) for (let r = 0; r < (f.sea ? 0 : LH); r++) for (let c = 0; c < GW; c++) if ('#B*'.includes(g[r][c]) && Math.hypot((c + .5) * T - f.x, (r + .5) * T - f.y) < 74) g[r][c] = '.';
   if (kd === 'd') { const x = df ? WW - KX : KX, y = LY / 2; for (let r = 0; r < LH; r++) for (let c = 0; c < GW; c++) { const d = Math.hypot((c + .5) * T - x, ((r + .5) * T - y) * .85); if (d < 262 && g[r][c] !== '.') g[r][c] = '.'; } for (const r of [6, 7, 8]) for (const c of [4, 5]) g[r][df ? GW - 1 - c : c] = 'H'; }
   const near = (r0, c0) => { for (let d = 0; d < 4; d++) for (let a = -d; a <= d; a++) for (let b = -d; b <= d; b++) if (r0 + a < LH && g[r0 + a]?.[c0 + b] === '.') return [r0 + a, c0 + b]; return [r0, c0]; };
-  for (const [r, c] of [[1, 4], [5, 3], [9, 7], [13, 5], [3, 9], [12, 10]]) { const [a, b] = near(r, c); g[a][b] = '+'; g[LH - 1 - a][GW - 1 - b] = '+'; }
+  for (const [r, c] of [[1, 4], [5, 3], [9, 7], [13, 5], [3, 9], [12, 10]]) { const [a, b] = near(r, c); g[a][b] = '+'; const [a2, b2] = near(LH - 1 - a, GW - 1 - b); g[a2][b2] = '+'; }
   const crates = [], pick = [];
   g.forEach((row, r) => row.forEach((t, c) => { if (t === 'B') crates.push({ r, c, hp: 90, up: true, push: 0, a: 0 }); if (t === '+') { pick.push({ x: (c + .5) * T, y: (r + .5) * T, up: true, t: 0 }); g[r][c] = '.'; } }));
   if (!menu) for (const [c, r] of [[7, 16.5], [3, 22], [10.5, 22.3]]) for (const x of [c * T + 32, WW - c * T - 32]) { const R1 = Math.floor(r), C1 = Math.floor(x / T); if (g[R1][C1] === '~') pick.push({ x, y: (r + .5) * T, up: true, t: 0, sea: 1 }); } // floating repair crates
@@ -378,7 +388,7 @@ function thinkAir(p, dt) { // attack runs: fly over, keep the guns on the target
 // most bot shots go wide: about one in five is on target at rank 1, nearly half at rank 20
 const botAim = (p, d) => Math.random() < .16 + .27 * p.bk ? rnd(-1, 1) * .05 : (Math.random() < .5 ? -1 : 1) * (30 / Math.max(60, d) + rnd(.05, .2));
 const clearSea = (p, a, d) => { const w = p.def.hwid + 12, c = Math.cos(a), s = Math.sin(a); for (let i = 24; i <= d; i += 20) for (const e of [-w, 0, w]) if (!isSea(p.x + c * i - s * e, p.y + s * i + c * e)) return i; return d; };
-const beach = q => { const x = clamp(q.x, 40, WW - 40); for (let k = 0; k < 9; k++) for (const e of [1, -1]) { const X = clamp(x + e * k * T, 40, WW - 40); if (!blk(X, LY - 32)) return [X, LY - 32]; } return [x, LY - 32]; };
+const beach = (q, from) => { let b = 1e9, X = q.x, Y = LY - 32; for (let r = 0; r < LH; r++) for (let c = 0; c < GW; c++) if (!solid(G.g[r][c])) { const x = (c + .5) * T, y = (r + .5) * T, d = Math.hypot(x - q.x, y - q.y) + (from ? Math.hypot(x - from.x, y - from.y) * .25 : 0); if (d < b) { b = d; X = x; Y = y; } } return [X, Y]; };
 function thinkShip(p, dt) {
   const A = p.ai, I = p.inp, D = p.def; I.tank = true; I.f = false; I.thr = 0; I.str = 0; A.t -= dt; let q = null, bd = 1e9;
   for (const f of [...G.P, ...X3()]) if (f.team !== p.team && !f.dead && f.hp > 0 && !f.def.air && !hidden(f, p.team)) { const d = Math.hypot(f.x - p.x, f.y - p.y) * (f.def.ship ? .55 : f.base ? .8 : f.aa || f.tur ? 1.8 : 1) * (G.K && p.team === G.df && Math.hypot(f.x - G.K.x, f.y - G.K.y) < 450 ? .45 : 1); if (d < bd) { bd = d; q = f; } }
@@ -403,7 +413,7 @@ function think(p, dt) {
     if (p.cd <= 0 && see && Math.random() < dt * (.12 + 60 * p.bk * p.bk)) { const k = p.def.ab[0]; if (k === 'heal' ? p.hp < p.max * .55 : k === 'flame' || k === 'quake' ? d < 150 : k === 'triple' || k === 'load' || k === 'rail' ? d < 480 && Math.abs(angd(p.a, want)) < .1 : k === 'fort' || k === 'shield' || k === 'brace' ? p.hp < p.max * .75 : k === 'cloak' || k === 'ghost' || k === 'screen' ? p.hp < p.max * .6 : k === 'dash' ? d < 230 && Math.abs(angd(p.h, Math.atan2(q.y - p.y, q.x - p.x))) < .4 : k === 'turret' ? d < 330 : k === 'truck' ? onTruck(p) && (d < 330 || p.hp < p.max * .6) : k === 'grenade' ? d < 240 : k === 'ghillie' ? p.hp < p.max * .8 || d < 420 : k === 'pierce' ? !A.can || Math.random() < .01 : k === 'he' ? I.f : k === 'arty' ? Math.abs(angd(p.a, want)) < .15 : d < range) ability(p); }
   }
   if (A.t <= 0) {
-    A.t = rnd(.25, .4); let gx = q ? q.x : (p.team ? 5 : GW - 5) * T, gy = q ? q.y : A.gy ||= rnd(2, 12) * T, fix = false; if (q?.def.ship) [gx, gy] = beach(q); if (q?.base) gx += (G.df ? -1 : 1) * 125;
+    A.t = rnd(.25, .4); let gx = q ? q.x : (p.team ? 5 : GW - 5) * T, gy = q ? q.y : A.gy ||= rnd(2, 12) * T, fix = false; if (q?.def.ship) [gx, gy] = beach(q, p); if (q?.base) gx += (G.df ? -1 : 1) * 125;
     if (p.hp < p.max * .45) { const h = G.pick.filter(h => h.up).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]; if (h) { gx = h.x; gy = h.y; fix = true; } }
     let hold = false; if (G.F && !fix) { const f = flagFor(p.x, p.y, p.team); if (f && (!see || d > range * .45)) { const e = Math.hypot(f.x - p.x, f.y - p.y); if (e < 46) hold = true; else { gx = f.x; gy = f.y; fix = !see || e < FLAGR * 1.6; } } }
     if (G.K && !fix && p.team === G.df) { A.gd ||= rnd(-190, 190); const [x, y] = guard(), e = Math.hypot(x - p.x, y + A.gd - p.y); if (e > 210) { [gx, gy] = free(x, y + A.gd); fix = !see || e > 420; } else if (!see) hold = true; }
@@ -492,7 +502,7 @@ function hurtMan(s, i, d) { if (s.hp[i] <= 0) return; s.hp[i] -= d * .55 * (tile
 function sqHid(s, team) { return s.team !== team && !(s.show > 0) && tile(s.x, s.y) === '*' && !G.P.some(q => q.team === team && !q.dead && Math.hypot(q.x - s.x, q.y - s.y) < 150) && !G.S.some(q => q.team === team && alive(q) && Math.hypot(q.x - s.x, q.y - s.y) < 130); }
 const clearWalk = (x, y, x2, y2) => { const d = Math.hypot(x2 - x, y2 - y), n = Math.ceil(d / 14); for (let i = 1; i <= n; i++) { const a = x + (x2 - x) * i / n, b = y + (y2 - y) * i / n; if (blk(a - 9, b - 9) || blk(a + 9, b + 9) || blk(a - 9, b + 9) || blk(a + 9, b - 9)) return false; } return true; };
 function sendSquad(s, x, y) { if (x < 0) { s.hold = 0; s.go = null; s.hu = 0; return; } s.hold = 1; s.go = free(x, y); s.rt = 0; s.wp = null; }
-function hunt(s) { hunt0(s); const q = s.sh; s.sh = null; if (q) { const [x, y] = beach(q); s.go = free(x + s.side * 30, y - 20); } }
+function hunt(s) { hunt0(s); const q = s.sh; s.sh = null; if (q) { const [x, y] = beach(q, s); s.go = free(x + s.side * 26, y - 10); } }
 function hunt0(s) { if (G.F && s.k) { const f = flagFor(s.x, s.y, s.team); if (f) { s.go = free(f.x + rnd(-24, 24), f.y + rnd(-24, 24)); return; } } // the nearest thing worth attacking, tanks first, approached to firing distance and circled
   let q = null, b = 1e9; for (const f of G.P) if (f.team !== s.team && !f.dead && !f.def.air && !hidden(f, s.team)) { const d = Math.hypot(f.x - s.x, f.y - s.y) * (f.def.inf ? 1.150 : f.def.ship ? 1.7 : 1); if (d < b) { b = d; q = f; } } for (const f of G.S) if (f.team !== s.team && alive(f) && !sqHid(f, s.team)) { const d = Math.hypot(f.x - s.x, f.y - s.y) * 1.400; if (d < b) { b = d; q = f; } } if (!q) for (const f of G.A) if (f.team !== s.team && f.hp > 0) { const d = Math.hypot(f.x - s.x, f.y - s.y); if (d < b) { b = d; q = f; } }
   if (G.K) { if (s.team !== G.df) { const d = Math.hypot(G.K.x - s.x, G.K.y - s.y) * (s.k ? .7 : 1); if (d < b) { b = d; q = G.K; } } else if (!q || Math.hypot(q.x - G.K.x, q.y - G.K.y) > 560) { const [x, y] = guard(); if (Math.hypot(x - s.x, y - s.y) > 150) s.go = free(x + rnd(-40, 40), y + (s.k % 2 ? 110 : -110) + rnd(-30, 30)); return; } }
@@ -539,7 +549,7 @@ function simTurrets(dt) {
 const ADEF = { hl: 15, hwid: 15, ar: [0, 0, 0], sl: [1, 1, 1], r: 16 };
 function mkAA() {
   G.A = []; const rows = G.m.mode === 1 ? [5] : [2, 12]; for (const team of [0, 1]) for (const r0 of rows) { let c = 3, r = r0; for (const [a, b] of [[0, 0], [1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [2, 0], [-1, 0]]) if (MAPS[G.m.map].m[r0 + b]?.[3 + a] === '.') { c = 3 + a; r = r0 + b; break; }
-    if (team) { c = GW - 1 - c; r = GH - 1 - r; } const x = (c + .5) * T, y = (r + .5) * T; G.A.push({ aa: 1, team, x, y, rx: x, ry: y, vx: 0, vy: 0, h: 0, a: team ? Math.PI : 0, hp: 650, max: 650, men: [100, 100], tgt: 0, rl: 1, ms: 0, sc: rnd(0, .3), rs: 0, cr: 0, fx: {}, def: ADEF, i: 300 + G.A.length, na: G.P.find(p => p.team === team).def.na.replace(/France|Japan/, 'UK') }); }
+    if (team) { c = GW - 1 - c; r = LH - 1 - r; } const x = (c + .5) * T, y = (r + .5) * T; G.A.push({ aa: 1, team, x, y, rx: x, ry: y, vx: 0, vy: 0, h: 0, a: team ? Math.PI : 0, hp: 650, max: 650, men: [100, 100], tgt: 0, rl: 1, ms: 0, sc: rnd(0, .3), rs: 0, cr: 0, fx: {}, def: ADEF, i: 300 + G.A.length, na: G.P.find(p => p.team === team).def.na.replace(/France|Japan/, 'UK') }); }
 }
 function hurtAA(t, d, small) { if (t.hp <= 0) return; const m = t.men.findIndex(h => h > 0); if (small && m >= 0 && Math.random() < .65) { t.men[m] = Math.max(0, t.men[m] - d * 1.5); t.cr = 14; return; } t.hp -= small ? d * .4 : d; V.hurt(t, small ? d * .4 : d); if (t.men.every(h => h <= 0)) t.cr = 14; if (t.hp <= 0) { t.hp = 0; t.rs = 30; t.tgt = 0; fxEv('pop', t.x, t.y); } }
 function simAA(dt) {
