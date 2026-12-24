@@ -73,11 +73,11 @@ header .sp{flex:1}#me{display:flex;gap:10px;align-items:center;margin-right:22px
 <div id="note" role="status" hidden></div>
 <div id="menu">
 <header><div class="logo">TanksOut!</div><kbd class="qe">Q</kbd><nav id="tabs" aria-label="Main"><button data-s="home">Play</button><button data-s="inv">Inventory</button><button data-s="store">Store</button><button data-s="packs">Crates</button><button data-s="set">Settings</button></nav><kbd class="qe">E</kbd><span class="sp"></span>
-<div id="me"><img id="mpf" class="pfp" alt=""><span id="rk"></span><span><b id="mn"></b><small id="mr"></small></span></div><div class="purse"><span title="Rank" class="rkp"><b id="troph">0</b></span><span title="Gold"><svg class="ic coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.500" fill="#b87a12" stroke="#6b430a"/><circle cx="12" cy="11.200" r="9.300" fill="#ffd257" stroke="none"/><circle cx="12" cy="11.400" r="7" fill="#f2b22c" stroke="#c98d18"/><path d="M12 6l1.700 3.600 3.900.500-2.900 2.700.800 3.900-3.500-1.900-3.500 1.900.800-3.900-2.900-2.700 3.900-.500z" fill="#fff0b0" stroke="none"/></svg> <b id="bolts">0</b></span><div class="ping" title="Ping"><i></i><span>Ping --</span></div><button id="fs" type="button" aria-label="Full screen" title="Full screen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></header>
+<div id="me" role="button" tabindex="0" title="Your profile"><img id="mpf" class="pfp" alt=""><span id="rk"></span><span><b id="mn"></b><small id="mr"></small></span></div><div class="purse"><span title="Rank" class="rkp"><b id="troph">0</b></span><span title="Gold" class="gold"><svg class="ic coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.500" fill="#b87a12" stroke="#6b430a"/><circle cx="12" cy="11.200" r="9.300" fill="#ffd257" stroke="none"/><circle cx="12" cy="11.400" r="7" fill="#f2b22c" stroke="#c98d18"/><path d="M12 6l1.700 3.600 3.900.500-2.900 2.700.800 3.900-3.500-1.900-3.500 1.900.800-3.900-2.900-2.700 3.900-.500z" fill="#fff0b0" stroke="none"/></svg> <b id="bolts">0</b></span><div class="ping" title="Ping"><i></i><span>Ping --</span></div><button id="fs" type="button" aria-label="Full screen" title="Full screen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></header>
 <main class="scr" id="home">
   <div id="mrank" class="p"></div><div id="who" class="p"><h1 id="wn">M3 Stuart</h1><div class="sub"><span class="rar" id="wr">Common</span><span class="pips" id="wp"></span></div><button id="swap">Change tank</button></div>
   <section id="play" class="panel p"><div class="seg" id="unit" role="group" aria-label="Fight as"><button data-u="t"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h18l-2 5H5zM7 14l1-4h7l1 4M15 11h7"/></svg> Tank</button><button data-u="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3.500"/><path d="M5 21v-4c0-3 3-5 7-5s7 2 7 5v4"/></svg> Infantry</button><button data-u="a"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.500 4v3l8.500 4v2.500L13.500 13v5l3 2v1.500L12 20.500 7.500 21.500V20l3-2v-5L2 15.500V13l8.500-4V6z"/></svg> Plane</button></div><div class="seg" id="cls" role="group" aria-label="Class"></div>
-  <div class="seg" id="kind" role="group" aria-label="Game"><button data-k="k">Knockout</button><button data-k="f">Capture the flag</button></div><button class="go" id="find">Quick match</button><div class="seg" id="modes" role="group" aria-label="Find a set size"><button data-m="1">1v1</button><button data-m="2">2v2</button><button data-m="3">3v3</button></div><div class="duo"><button id="friends">Friends</button><button id="bots">Practise</button></div><div id="net" role="button" tabindex="0" title="See who is online"><i></i><span>Connecting</span></div></section>
+  <div class="seg" id="kind" role="group" aria-label="Game"><button data-k="k">Knockout</button><button data-k="f">Capture the flag</button></div><button class="go" id="find">Quick match</button><div class="seg" id="modes" role="group" aria-label="Find a set size"><button data-m="1">1v1</button><button data-m="2">2v2</button><button data-m="3">3v3</button></div><div class="duo"><button id="friends"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.300"/><path d="M3 20c0-4 2.500-6 6-6s6 2 6 6M16 14c3 0 5 1.600 5 5"/></svg> Friends</button><button id="bots"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/></svg> Practise</button></div><div id="net" role="button" tabindex="0" title="See who is online"><i></i><span>Connecting</span></div></section>
 </main>
 <style>
 #inv{display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr) auto;gap:18px}
@@ -93,7 +93,7 @@ header .sp{flex:1}#me{display:flex;gap:10px;align-items:center;margin-right:22px
 @media(max-width:559px),(max-width:820px) and (min-height:521px){#inv{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(110px,1fr) auto minmax(0,1.500fr);gap:10px;padding:14px}#ih{grid-row:1}#shelf{grid-row:3}#fit{grid-row:4;grid-column:1;padding:12px}#grid .card{--w:116px}.scr{padding:14px}}
 @media(max-height:760px) and (min-width:821px){#grid .card{--w:140px}}
 </style>
-<main class="scr" id="inv" hidden><div id="ih"><h2 id="in"></h2><p id="ig"></p></div><section id="fit" class="panel p" aria-label="Parts"></section><section id="shelf" class="p"><div class="seg" id="icat" role="group" aria-label="Show"><button data-c="t">Tanks</button><button data-c="i">Infantry</button><button data-c="a">Planes</button></div><div id="grid"></div></section></main>
+<main class="scr" id="inv" hidden><div id="ih"><h2 id="in"></h2><p id="ig"></p></div><section id="fit" class="panel p" aria-label="Parts"></section><section id="shelf" class="p"><div class="seg" id="icat" role="group" aria-label="Show"><button data-c="t"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h18l-2 5H5zM7 14l1-4h7l1 4M15 11h7"/></svg> <span>Tanks</span></button><button data-c="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3.500"/><path d="M5 21v-4c0-3 3-5 7-5s7 2 7 5v4"/></svg> <span>Infantry</span></button><button data-c="a"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.500 4v3l8.500 4v2.500L13.500 13v5l3 2v1.500L12 20.500 7.500 21.500V20l3-2v-5L2 15.500V13l8.500-4V6z"/></svg> <span>Planes</span></button></div><div id="grid"></div></section></main>
 <style>
 #store{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:minmax(0,1fr) auto;gap:18px}
 #sh h2{font-size:clamp(40px,6vw,80px);text-shadow:0 4px 24px #000}#sh p{font-size:21px;margin-top:6px;display:flex;gap:12px;align-items:center}#sh .emb2{width:30px}
@@ -107,7 +107,7 @@ header .sp{flex:1}#me{display:flex;gap:10px;align-items:center;margin-right:22px
 @media(max-width:559px),(max-width:820px) and (min-height:521px){#store{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;gap:10px;padding:14px}#deal{grid-column:1;padding:12px;gap:8px}#tree{grid-column:1}#line .card{--w:104px}#nats button span{display:none}#hold{min-height:56px}}
 @media(max-height:760px) and (min-width:821px){#line .card{--w:124px}}
 </style>
-<main class="scr" id="store" hidden><div id="sh"><h2 id="sn"></h2><p id="sg"></p></div><section id="deal" class="panel p" aria-label="Buy"></section><section id="tree" class="p"><div class="seg" id="scat" role="group" aria-label="Show"><button data-c="t">Tanks</button><button data-c="i">Infantry</button><button data-c="a">Planes</button></div><div id="nats" role="group" aria-label="Nation"></div><div id="line"></div></section></main>
+<main class="scr" id="store" hidden><div id="sh"><h2 id="sn"></h2><p id="sg"></p></div><section id="deal" class="panel p" aria-label="Buy"></section><section id="tree" class="p"><div class="seg" id="scat" role="group" aria-label="Show"><button data-c="t"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14h18l-2 5H5zM7 14l1-4h7l1 4M15 11h7"/></svg> <span>Tanks</span></button><button data-c="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3.500"/><path d="M5 21v-4c0-3 3-5 7-5s7 2 7 5v4"/></svg> <span>Infantry</span></button><button data-c="a"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l1.500 4v3l8.500 4v2.500L13.500 13v5l3 2v1.500L12 20.500 7.500 21.500V20l3-2v-5L2 15.500V13l8.500-4V6z"/></svg> <span>Planes</span></button></div><div id="nats" role="group" aria-label="Nation"></div><div id="line"></div></section></main>
 <style>
 #packs{display:grid;align-content:end;justify-items:center;gap:14px}
 #kinds{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}#kinds button{width:190px;padding:14px 12px;background:#14170fe6;border:2px solid var(--line);display:grid;gap:4px;justify-items:center;font:400 25px/1 "Saira Stencil One",Impact,sans-serif}#kinds button[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 26px -6px var(--c)}#kinds small{font:600 19px "Barlow Condensed",Arial;color:var(--c)}#kinds em{font:600 17px "Barlow Condensed",Arial;color:var(--dim)}
@@ -119,17 +119,17 @@ header .sp{flex:1}#me{display:flex;gap:10px;align-items:center;margin-right:22px
 .keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px 22px}.keys div{display:flex;justify-content:space-between;gap:10px}.keys kbd{font:700 16px "Barlow Condensed",Arial;background:#f3ead2;color:var(--ink);border-radius:3px;padding:1px 9px;white-space:nowrap}
 </style>
 <main class="scr" id="packs" hidden><div id="kinds" class="p" role="group" aria-label="Crate"></div><button class="p" id="pfor">Parts for <b id="pfn"></b><u>Change</u></button><button class="go p" id="open"></button></main>
-<main class="scr" id="set" hidden><div class="panel p">
+<main class="scr" id="set" hidden><div class="panel p"><h3>Profile</h3>
 <div class="opt"><label for="nick">Name</label><div><input id="nick" maxlength="14" autocomplete="off"><p id="nickw" class="warn" role="alert" hidden>That name is not allowed. Pick another one.</p></div></div>
 <div class="opt"><span>Picture</span><div class="pics"><img id="spf" class="pfp big" alt="Your picture"><div><div id="faces" role="group" aria-label="Pick a picture"></div><button id="up" type="button">Upload a photo</button><input id="upf" type="file" accept="image/*" hidden><p class="hint">Your own photo is seen by you and by friends who join with your code. Everyone else sees one of these people.</p><p id="upw" class="warn" role="alert" hidden>That file could not be opened as a picture.</p></div></div></div>
 <div class="opt" id="acc" hidden><span>Account</span><div><button id="gin" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.150-3.090-.380-4.550H24v9.020h12.940c-.580 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.480-1.450-.760-2.990-.760-4.590s.270-3.140.760-4.590l-7.980-6.190C.920 16.460 0 20.120 0 24c0 3.880.920 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg><span></span></button><p class="hint" id="gst"></p></div></div>
-<div class="opt"><span>Sound</span><div class="duo" id="snds"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+<h3>Sound</h3><div class="opt"><span>Sound</span><div class="duo" id="snds"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
 <div class="opt"><label for="mv">Music</label><div class="vol"><input type="range" id="mv" min="0" max="100" step="5"><output id="mvo" for="mv"></output></div></div>
 <div class="opt"><label for="sv">Effects</label><div class="vol"><input type="range" id="sv" min="0" max="100" step="5"><output id="svo" for="sv"></output></div></div>
-<div class="opt"><span>Graphics</span><div class="duo q4" id="gfx"><button data-v="auto">Auto</button><button data-v="high">High</button><button data-v="low">Low detail</button><button data-v="perf">Performance</button></div></div>
+<h3>Game</h3><div class="opt"><span>Graphics</span><div class="duo q4" id="gfx"><button data-v="auto">Auto</button><button data-v="high">High</button><button data-v="low">Low detail</button><button data-v="perf">Performance</button></div></div>
 <div class="opt tch"><span>Aim and fire</span><div class="duo" id="shoot"><button data-v="1">Automatic</button><button data-v="0">Manual</button></div></div>
 <div class="opt ntch"><span>Steering</span><div class="duo" id="steer"><button data-v="1">Tank</button><button data-v="0">Direct</button></div></div>
-<div class="keys"><div>Drive <kbd>W A S D</kbd></div><div>Aim, fire <kbd>Mouse</kbd></div><div>Ability <kbd>E</kbd></div><div>Zoom <kbd>Scroll</kbd></div><div>Turn plane <kbd>A D</kbd></div><div>Plane fast, slow <kbd>W S</kbd></div><div>Pick squad <kbd>1 2</kbd></div><div>All squads <kbd>Q</kbd></div><div>Squad attacks again <kbd>Same key twice</kbd></div><div>Send squad <kbd>Click ground</kbd></div><div>Send all <kbd>Right click</kbd></div></div><div id="cr"><span>© 2026 TanksOut! All rights reserved.</span><button id="lic">Licence</button></div></div></main>
+<h3 class="ntch">Keys</h3><div class="keys"><div>Drive <kbd>W A S D</kbd></div><div>Aim, fire <kbd>Mouse</kbd></div><div>Ability <kbd>E</kbd></div><div>Zoom <kbd>Scroll</kbd></div><div>Turn plane <kbd>A D</kbd></div><div>Plane fast, slow <kbd>W S</kbd></div><div>Pick squad <kbd>1 2 3</kbd></div><div>All squads <kbd>Q</kbd></div><div>Squad attacks again <kbd>Same key twice</kbd></div><div>Send squad <kbd>Click ground</kbd></div><div>Send all <kbd>Right click</kbd></div></div><div id="cr"><span>© 2026 TanksOut! All rights reserved.</span><button id="lic">Licence</button></div></div></main>
 </div>
 <style>
 #menu:has(~.over:not([hidden])),#menu.busy .p,#menu:has(~#got:not([hidden])) .p{visibility:hidden}
@@ -291,14 +291,14 @@ nav button{font:400 clamp(18px,1.6vw,24px)/1 "Saira Stencil One",Impact!importan
 <script>document.body.classList.add('titled');if(matchMedia('(pointer:coarse)').matches)document.getElementById('tgo').textContent='Tap to start'</script>
 <div id="boot"><h1>TanksOut!</h1><i><b id="bb"></b></i></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>window.BUILD=1798070307</script>
-<script src="tanks.js?v=1798070307"></script>
-<script src="models.js?v=1798070307"></script>
-<script src="battle.js?v=1798070307"></script>
-<script src="view.js?v=1798070307"></script>
-<script src="net.js?v=1798070307"></script>
-<script src="app.js?v=1798070307"></script>
-<script src="google.js?v=1798070307"></script>
+<script>window.BUILD=1798099205</script>
+<script src="tanks.js?v=1798099205"></script>
+<script src="models.js?v=1798099205"></script>
+<script src="battle.js?v=1798099205"></script>
+<script src="view.js?v=1798099205"></script>
+<script src="net.js?v=1798099205"></script>
+<script src="app.js?v=1798099205"></script>
+<script src="google.js?v=1798099205"></script>
 <style>
 button,a,input{touch-action:manipulation}html,body{overscroll-behavior:none}
 #cls.pl{display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#f3ead266 transparent;padding-bottom:6px}#cls.pl button{flex:0 0 28.5%;scroll-snap-align:center;white-space:nowrap}
@@ -337,6 +337,77 @@ header{height:46px;padding:0 10px;flex-wrap:nowrap}.logo{font-size:19px!importan
 .slot2{width:78px!important;height:78px!important;bottom:12px!important}#abil{right:12px!important}#shell{right:98px!important}#shell svg{width:64px!important;height:64px!important}
 #abtip{bottom:98px!important;right:12px!important;max-width:250px;padding:8px 12px!important;font-size:15px}#abtip b{font-size:19px}#msg{top:22%;font-size:44px}#msg small{font-size:17px}
 }
+
+/* ---- last coat: one shape for the big tabs, one for small controls, calm surfaces, orange only for "go" and "chosen" ---- */
+:root{--sf:#12150ee6;--sf2:#1d2217;--ln:#f3ead224;--ok:#a9dc86;--ease:cubic-bezier(.2,.8,.25,1)}
+button{border-radius:4px;transition:background .16s,filter .16s,border-color .16s,color .16s,transform .16s var(--ease),box-shadow .16s}
+button:active{transform:translateY(1px) scale(.985)}
+:focus-visible{outline:2px solid #ffd9a8;outline-offset:3px}
+.panel{background:linear-gradient(165deg,#242a1df2,#0f120cf7 62%)!important;border:0!important;border-radius:6px!important;box-shadow:inset 0 0 0 1px var(--ln),inset 0 1px #ffffff2b,0 22px 48px #0009!important}.panel::before{display:none!important}
+.go{border-radius:4px}.go:disabled{opacity:1;background:#f3ead212!important;color:var(--dim)!important;text-shadow:none!important;box-shadow:inset 0 0 0 1px var(--ln)!important;filter:none!important}
+#use:disabled::before,#own:disabled::before{content:"";display:inline-block;width:.42em;height:.78em;margin-right:.7em;border:solid var(--ok);border-width:0 3px 3px 0;transform:rotate(42deg) translate(-1px,-3px)}#use:disabled,#own:disabled{color:var(--txt)!important}
+.card .cin{transition:transform .22s var(--ease),filter .22s}
+/* top bar */
+#me{cursor:pointer;border-radius:6px;transition:background .16s}#me:hover{background:#f3ead214}
+.gold.gup{animation:gup .7s var(--ease)}.gold.gdn{animation:gdn .5s}@keyframes gup{35%{transform:scale(1.14);color:#ffe08a}}@keyframes gdn{40%{color:#ff9c84}}
+.ping,.purse b,.bar span,.part button,#hpt,#st{font-variant-numeric:tabular-nums}
+@media(min-width:821px) and (min-height:521px){
+header{align-items:center;gap:0!important;height:76px!important;background:linear-gradient(#090b07f5,#090b07c7 60%,transparent)!important}header nav{align-self:stretch}
+#me{height:52px;padding:0 12px 0 6px;margin-right:10px!important;gap:9px!important}#me .pfp{width:42px;height:42px}#rk .bdg{width:42px!important;height:42px!important}
+.purse{gap:12px!important;margin:0!important}.purse .gold{height:38px;padding:0 14px 0 10px;border-radius:19px;background:#0a0c08c7;box-shadow:inset 0 0 0 1px #ffcf6b4d}.purse .ping{border:0!important;padding:0!important;font-size:17px;color:var(--dim)}#fs{width:40px;height:40px;padding:0!important;color:var(--txt)!important;border-radius:6px}#fs .ic{color:inherit!important}#fs:hover{background:#f3ead21c!important}
+/* rank panel */
+#mrank{clip-path:none!important;border:0!important;border-radius:6px;padding:14px 16px!important;gap:16px!important;background:linear-gradient(100deg,#12150ef0,#12150ec2)!important;box-shadow:inset 0 0 0 1px var(--ln),0 14px 34px #0007}#mrank>.bdg{width:78px!important;height:78px!important}.rb{gap:3px!important;margin:9px 0 11px!important}.rb u{width:8px!important;height:9px!important}#rbtn{min-height:36px;padding:4px 14px!important;font-size:17px}#nx{margin-left:10px;padding-left:18px;border-left:1px solid var(--ln)}
+/* the right side of Play */
+#play .seg,#play .duo{gap:4px!important}#play{gap:12px!important}#unit button,#kind button,#modes button,.duo #friends,.duo #bots{box-shadow:none!important}
+#unit button:not([aria-pressed=true]),#kind button:not([aria-pressed=true]),.duo #friends,.duo #bots{background:#1b2016f2!important}#unit button:not([aria-pressed=true]):hover,#kind button:not([aria-pressed=true]):hover,.duo #friends:hover,.duo #bots:hover{background:#2b3222f2!important;color:#fff}
+#kind button{color:var(--dim)}#kind button[aria-pressed=true]{color:#fff}#find{transition:filter .16s,transform .2s var(--ease)}#find:hover{transform:translateX(-4px)}#friends .ic,#bots .ic{color:var(--dim);margin-right:3px}
+#cls button{box-shadow:inset 0 0 0 1px var(--ln)!important;border:0!important}#cls button[aria-pressed=true]{background:#5a2a10f2!important;box-shadow:inset 0 0 0 2px var(--hot)!important}
+#who .sub{margin:12px 0 18px!important}#swap{background:#10130ce0;box-shadow:inset 0 0 0 1px var(--ln)}#swap:hover{background:#2b3222f2}
+/* the same tabs in Inventory and Store */
+#icat,#scat{display:flex!important;gap:4px!important;margin:0 0 12px!important;max-width:none!important}#icat button,#scat button{display:flex;align-items:center;gap:9px;height:50px;padding:0 26px!important;border:0!important;box-shadow:none!important;border-radius:0;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);background:#10130ce0!important;color:var(--dim);font:400 21px/1 "Saira Stencil One",Impact,sans-serif!important}
+#icat button:hover,#scat button:hover{background:#2b3222f2!important;color:#fff}#icat button[aria-pressed=true],#scat button[aria-pressed=true]{background:linear-gradient(#fffaf0,#d9c79a)!important;color:#1a1710!important}#icat small,#scat small{margin:1px 0 0;font:700 17px/1 "Barlow Condensed",Arial;opacity:.72}
+#inv,#store{grid-template-columns:minmax(0,1fr) 384px!important;grid-template-rows:minmax(0,1fr) auto!important;gap:18px 26px!important}
+#deal{grid-column:2!important;grid-row:1/3!important;align-self:start!important}#tree{grid-column:1!important;gap:0!important}#nats{margin-bottom:8px}#line .lk{width:clamp(10px,1.1vw,40px)}
+}
+#icat small,#scat small{display:inline}
+@media(max-width:820px),(max-height:520px){#icat .ic,#scat .ic,#icat small,#scat small{display:none}}
+#nats button{border-radius:4px;box-shadow:inset 0 0 0 1px var(--ln);background:#10130ce0}#nats button:hover{background:#2b3222f2}#nats button[aria-pressed=true]{background:#f3ead2;box-shadow:none}
+/* rows of cards */
+#grid.mr,#line.mr{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 64px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 64px),transparent)}#grid.ml,#line.ml{-webkit-mask:linear-gradient(90deg,transparent,#000 64px);mask:linear-gradient(90deg,transparent,#000 64px)}#grid.ml.mr,#line.ml.mr{-webkit-mask:linear-gradient(90deg,transparent,#000 64px calc(100% - 64px),transparent);mask:linear-gradient(90deg,transparent,#000 64px calc(100% - 64px),transparent)}
+#grid{padding-top:16px!important}#grid,#line{scrollbar-width:none}#grid::-webkit-scrollbar,#line::-webkit-scrollbar{display:none}
+#grid .tag.on{bottom:auto;top:-1px;left:50%;transform:translate(-50%,-50%);background:var(--ok);color:#14210c;padding:4px 10px;border-radius:3px;white-space:nowrap}
+#grid button:not(.sel):not(.more) .cin,#line button:not(.sel) .cin{filter:brightness(.86)}#grid button:hover .cin,#line button:hover .cin{filter:brightness(1.08)!important}
+/* numbers: say what each one is */
+.bar{grid-template-columns:20px 96px 1fr 74px!important;gap:10px!important;padding:3px 0;font-size:17px}.bar .ic{color:var(--dim)}.bar em{font-style:normal;color:var(--dim);white-space:nowrap}.bar i{height:6px!important;border-radius:3px;overflow:hidden;background:#f3ead21c!important}.bar i b,.bar i u{border-radius:3px;transition:width .35s var(--ease)}
+.part{background:#0a0c0880!important;border:0!important;box-shadow:inset 0 0 0 1px var(--ln);border-radius:5px!important;padding:9px 10px!important;transition:background .16s}.part:hover{background:#2a3021a6!important}.part .ib{border-radius:4px!important}.part button:disabled{opacity:.55}
+.abi{border-left:0!important;border-radius:5px;background:linear-gradient(90deg,#e8732a30,#e8732a12)!important}
+.seg.ft{gap:0!important;min-height:46px;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--ln);background:#0a0c0880}.seg.ft button{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--dim)}.seg.ft button:hover{color:#fff;background:#f3ead212!important}.seg.ft button[aria-pressed=true]{background:#f3ead2!important;color:#1a1710!important}
+#fit{scrollbar-width:thin;scrollbar-color:#f3ead240 transparent}
+/* settings */
+#set{align-content:start!important;background:#0a0c07a6!important;scrollbar-width:thin;scrollbar-color:#f3ead240 transparent}#set .panel{width:min(720px,calc(100vw - 28px))!important;gap:16px!important;padding:26px 30px!important}
+#set h3{font:400 23px/1 "Saira Stencil One",Impact,sans-serif;padding-top:20px;border-top:1px solid var(--ln)}#set h3:first-child{padding-top:0;border:0}
+.opt>span,.opt>label{color:var(--dim)}.opt input:not([type=range]):not([type=file]){background:#0a0c08b3;border:1px solid var(--ln);border-radius:5px}.opt input:focus{border-color:var(--hot);outline:none}
+.opt .duo{gap:0!important;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--ln);background:#0a0c0880}.opt .duo button{border:0!important;border-radius:0;background:none;box-shadow:none;color:var(--dim)}.opt .duo button:hover{background:#f3ead212;color:#fff}.opt .duo button[aria-pressed=true]{background:#f3ead2!important;color:#1a1710}
+.keys{gap:0 34px!important}.keys div{align-items:center;padding:8px 0;border-bottom:1px solid #f3ead214;color:var(--dim)}.keys kbd{background:#f3ead21a!important;color:var(--txt)!important;box-shadow:inset 0 0 0 1px #f3ead238,0 2px 0 #0008;border-radius:4px!important;padding:3px 9px!important}
+.vol input[type=range]{accent-color:var(--hot)}
+/* crates */
+#kinds button{transition:transform .22s var(--ease),filter .2s!important}#kinds button:hover{transform:translateY(-5px)}#kinds button:not([aria-pressed=true]){filter:brightness(.82)}#kinds button:hover{filter:none!important}#kinds button::before{border-radius:5px 5px 0 0;background:linear-gradient(165deg,#242a1df2,#0f120cf7)!important}#pfor{border-radius:20px;background:#0a0c08d9;box-shadow:inset 0 0 0 1px var(--ln);padding:6px 20px}#open{min-width:300px}
+/* windows that open over the game */
+.over .panel{animation:rise .32s var(--ease)}@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.975)}}.over{background:radial-gradient(#0a0c07c2,#0a0c07f2)!important}#got.over{background:none!important}#pull.over{background:radial-gradient(#0a0c0733,#0a0c07d9)!important}
+#ranks{background:linear-gradient(#0a0c07f0,#0a0c07d9)!important}.rk{position:relative;}.rk .here{position:absolute;left:50%;top:-14px;transform:translate(-50%,-50%);font:700 15px/1 "Barlow Condensed",Arial;color:#1a1710;background:#f3ead2;padding:4px 9px;border-radius:3px;white-space:nowrap}.rk .rw{border-radius:5px}.rk em{font-style:normal}
+#note{border-radius:6px!important}
+/* screens glide in, piece by piece */
+.scr{animation:none}.scr>*{animation:glide .42s var(--ease) backwards}.scr>*:nth-child(2){animation-delay:.05s}.scr>*:nth-child(3){animation-delay:.1s}@keyframes glide{from{opacity:0;transform:translateY(14px)}}#home>#play{animation-name:glideL}#inv>#fit,#store>#deal{animation-name:glideL}@keyframes glideL{from{opacity:0;transform:translateX(26px)}}
+#icat button[aria-pressed=true],#scat button[aria-pressed=true]{background:#f3ead2!important;border-color:transparent!important;color:#1a1710!important}
+#swap{background:#10130ce0;box-shadow:inset 0 0 0 1px var(--ln)}#up{white-space:nowrap}
+@media(max-width:559px),(max-width:820px) and (min-height:521px){#store #deal .bar{grid-template-columns:20px 1fr auto!important;gap:7px!important}#store #deal .bar i{display:none}#set .panel{padding:20px 18px!important}#set .opt{grid-template-columns:84px minmax(0,1fr)}}
+/* battle */
+#abtip{border-radius:7px!important;border:0!important;box-shadow:inset 0 0 0 1px var(--ln),0 10px 24px #0007!important}
+#vit{clip-path:none!important;border:0!important;border-radius:7px;box-shadow:inset 0 0 0 1px var(--ln),0 10px 24px #0007;background:linear-gradient(105deg,#171b12ee,#0c0e09d6)!important}#face{border-radius:5px!important}.hb{transform:none!important;border-radius:4px;border:0!important}
+#mapw{border-radius:7px!important;border:0!important;background:#12150ed9!important;box-shadow:inset 0 0 0 1px var(--ln),0 10px 24px #0007!important}#map{border-radius:4px!important}
+#sq button{border-radius:7px!important;border:0!important;box-shadow:inset 0 0 0 1px var(--ln),0 10px 24px #0007!important;background:linear-gradient(150deg,#1c2116ee,#0c0e09e6)!important}#sq button.on{box-shadow:inset 0 0 0 2px var(--ok),0 10px 24px #0007!important;background:linear-gradient(150deg,#2c421eee,#15210ee6)!important}
+#quit{border-radius:6px;border:0;box-shadow:inset 0 0 0 1px var(--ln);background:#12150ed9}#feed div{border-radius:4px}
+#res .tb div:not(.h){border-radius:4px}#res .me{outline-offset:-2px;outline-color:#f3ead2cc!important}
 </style>
 </body>
 </html>
