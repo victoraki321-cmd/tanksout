@@ -43,6 +43,7 @@
     unsub(t) { this.subs.delete(t); if (this.on) { const n = this.n = this.n % 65000 + 1; this.pkt(0xa2, [n >> 8, n & 255, ...this.str(t)]); } }
     mark(k) { this.sent.set(k, performance.now()); if (this.sent.size > 60) this.sent.delete(this.sent.keys().next().value); }
     echo(k) { const t = this.sent.get(k); if (t === undefined) return; for (const j of this.sent.keys()) { this.sent.delete(j); if (j === k) break; } this.lag += (performance.now() - t - this.lag) * .2; }
+    keep(t, s) { if (!this.on) return false; const a = this.str(t), b = enc.encode(s), o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); this.pkt(0x31, o); return true; } // the relay holds on to this one for whoever asks later
     get slow() { const f = this.sent.values().next().value; return Math.max(this.lag, f === undefined ? 0 : performance.now() - f); }
     pub(t, s) { if (!this.on || this.ws.bufferedAmount > 40000) return; const a = this.str(t), b = enc.encode(s), o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); this.pkt(0x30, o); }
   }
@@ -81,7 +82,10 @@
     const K = 'tanksout-owner'; try { const m = /^#owner-([0-9a-f]{8,64})$/.exec(location.hash); if (m) { history.replaceState(null, '', location.pathname + location.search); const h = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(m[1]))), b => b.toString(16).padStart(2, '0')).join(''); if (h === OWNER) localStorage.setItem(K, h); } return localStorage.getItem(K) === OWNER; } catch { return false; }
   })();
   const store = { get: async () => ({ exists: false, data: () => null }), set: async () => { } }; // the game already saves in this browser
-  window.GAMEHOST = { use: async n => { if (n === 'user') return { id: async () => 'here', isOwner: () => own }; if (n === 'db') return { doc: () => store }; if (n !== 'room' || typeof WebSocket === 'undefined') return null; lobby ||= Object.assign(open('lobby', false), { join: async id => open(String(id), true) }); return lobby; }, net: () => ({ relays: (R || []).map(r => r.on), lag: (R || []).map(r => Math.round(r.slow)), rooms: [...rooms].map(r => [r.peers().length, r.direct()]) }) };
+  const LB = window.BOARDNAME || 'tanksout-board-v1', board = { // one line a player, kept by the relays; every line is checked by whoever reads it
+    watch: f => relays().forEach(r => r.sub(LB + '/+', (id, m) => f(id, m))),
+    post(id, s) { clearInterval(board.t); const left = new Set(relays()); let n = 0; const go = () => { for (const r of left) if (r.keep(`${LB}/${id}`, s)) left.delete(r); if (!left.size || ++n > 60) clearInterval(board.t); }; board.t = setInterval(go, 3000); go(); } };
+  window.GAMEHOST = { board, use: async n => { if (n === 'user') return { id: async () => 'here', isOwner: () => own }; if (n === 'db') return { doc: () => store }; if (n !== 'room' || typeof WebSocket === 'undefined') return null; lobby ||= Object.assign(open('lobby', false), { join: async id => open(String(id), true) }); return lobby; }, net: () => ({ relays: (R || []).map(r => r.on), lag: (R || []).map(r => Math.round(r.slow)), rooms: [...rooms].map(r => [r.peers().length, r.direct()]) }) };
 
   /* new versions: every open copy looks for one and reloads itself as soon as its player is back in the menu */
   const B = window.BUILD | 0; let next = 0, busy = false;

@@ -764,8 +764,8 @@ function frame(now) {
   G.err = .13; if (G.br.length) bridges(); readInput(dt); if (G.net) { netStep(now); if (!G) return; if (G.over < 0) for (const p of G.P) if (!G.ctrl.includes(p.i) && (!G.host || p.peer && !p.auto)) roll(p, now, dt); } if (!G) return;
   if (G.host) { for (let l = dt; l > .0001; l -= 1 / 60) simulate(Math.min(l, 1 / 60)); }
   else { if (G.over < 0) for (const b of G.B) moveBullet(b, dt, false); }
-  V.render(dt); hud();
-  if (G.over >= 0) { G.ended += dt; if (G.ended > 1.8 && !G.told) { G.told = true; G.done(G); } }
+  KC.draw(dt); hud();
+  if (G.over >= 0 && !KC.busy()) { G.ended += dt; if (G.ended > 1.8 && !G.told) { G.told = true; G.done(G); } }
 }
 let hudK = '';
 function crop(c, i) { const a = cardArt(i); if (!a) artReady(String(i), () => crop(c, i)); else c.getContext('2d').drawImage(a, !TANKS[i].inf ? 60 : 110, !TANKS[i].inf ? 110 : 90, !TANKS[i].inf ? 300 : 200, !TANKS[i].inf ? 300 : 200, 0, 0, c.width, c.height); }
